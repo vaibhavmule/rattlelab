@@ -2243,3 +2243,33 @@ h1.display .accent,
     font-size: 15px;
   }
 }
+
+details.panel.more > summary {
+  list-style: none;
+  cursor: pointer;
+  margin: 0;
+  user-select: none;
+}
+
+details.panel.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.panel.more > summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--faint);
+}
+
+details.panel.more[open] > summary::after {
+  content: "−";
+}
+
+details.panel.more[open] > summary {
+  margin-bottom: 10px;
+}
+
+details.panel.more > summary:hover {
+  color: var(--ink);
+}

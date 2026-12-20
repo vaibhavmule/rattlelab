@@ -36,11 +36,8 @@ export function Home({ data, dataset, exampleId, variant, onSelect, onToast }: P
               <span className="dim">it is correct?</span>
             </h1>
             <p className="hero-sub">
-              Rattle is Anthropic's Rust-like language where functions carry{" "}
-              <strong>requires</strong> and <strong>ensures</strong> contracts and the compiler proves them
-              with the AnTT proof assistant. Pick an example, break it, and see the difference between{" "}
-              <strong>a passing test suite</strong> and <strong>a machine-checked proof</strong>. No install.
-              No signup. Results recorded from the real compiler.
+              Five small programs that pass their tests but fail{" "}
+              <strong>Rattle</strong>'s proof checker. Break them, fix them, see why.
             </p>
             <div className="hero-actions">
               <button
@@ -88,24 +85,6 @@ export function Home({ data, dataset, exampleId, variant, onSelect, onToast }: P
           onSelect={onSelect}
           onToast={onToast}
         />
-        <div className="examples-strip">
-          {data.examples.map((ex) => (
-            <button
-              key={ex.id}
-              className={`ex-card ${ex.id === exampleId ? "active" : ""}`}
-              onClick={() => {
-                onSelect(ex.id, variant);
-                document.getElementById("lab")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              <span className="k">
-                {ex.number} · {ex.hook}
-              </span>
-              <span className="t">{ex.title}</span>
-              <span className="s">{ex.brokenPitch}</span>
-            </button>
-          ))}
-        </div>
       </section>
 
       <section className="wrap section" id="why">
@@ -121,10 +100,7 @@ export function Home({ data, dataset, exampleId, variant, onSelect, onToast }: P
           <div className="stepcard">
             <div className="n">01 · CONTRACT</div>
             <h3>Say what must be true</h3>
-            <p>
-              A Rattle function carries <code>requires</code> and <code>ensures</code> clauses written in
-              AnTT's dependent type theory. The text is checked by the compiler; it never runs.
-            </p>
+            <p>Contracts sit on the function. They are checked, never run.</p>
             <pre>{`#[total]
 pub fn authorize(budget: u32, spent: u32, amount: u32) -> bool
     requires { spent ≤ budget }
@@ -133,10 +109,7 @@ pub fn authorize(budget: u32, spent: u32, amount: u32) -> bool
           <div className="stepcard">
             <div className="n">02 · OBLIGATIONS</div>
             <h3>Turn the contract into goals</h3>
-            <p>
-              The compiler lowers the body to MIR and emits proof obligations over it: overflow, bounds,
-              the postcondition. Routine goals are handed to a tactic; the rest are yours in AnTT.
-            </p>
+            <p>Overflow, bounds and postconditions become goals to discharge.</p>
             <pre>{`-- proofs/Lib.antt
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 
@@ -147,10 +120,7 @@ pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
           <div className="stepcard">
             <div className="n">03 · VERDICT</div>
             <h3>Keep the binary only if it checks</h3>
-            <p>
-              A proved build fails unless every obligation is discharged. The threat model states exactly
-              what the verdict covers — and what it assumes.
-            </p>
+            <p>One open goal and the proved build fails.</p>
             <pre>{`$ rattle-run --proved examples/05-agent-spending/fixed
 conventional tests: 5 passed, 0 failed
 exit 0
@@ -170,11 +140,7 @@ found 1 error`}</pre>
               Signature demo
             </div>
             <h2>I gave an AI agent $100. Can it spend $101?</h2>
-            <p>
-              A simulated wallet in integer cents. Spend it, retry requests, refund more than was spent,
-              delegate to sub-agents, send an overflow payload. The naive implementation passes all 12
-              conventional tests. Watch the invariants break — then switch to the verified algorithm.
-            </p>
+            <p>The naive wallet passes all 12 tests. Then it overspends.</p>
           </div>
           <div>
             <a className="btn primary" href="#/agent">
@@ -184,27 +150,11 @@ found 1 error`}</pre>
         </div>
       </section>
 
-      <section className="wrap section" id="bench-teaser">
-        <div className="section-head">
-          <h2 className="section-title">
-            <span className="num">→</span>The research question behind the lab
-          </h2>
-          <a className="section-link" href="#/bench">
-            RattleBench →
-          </a>
-        </div>
-        <p className="muted" style={{ maxWidth: 720, marginTop: -4 }}>
-          How reliably can AI coding agents produce formally verified software against fixed specifications?
-          RattleBench ships five benchmark tasks with immutable specifications, reference implementations,
-          proof requirements and a reproducible harness. Specifications are hashed so an agent cannot weaken
-          them. No leaderboard is published until real agent runs exist.
-        </p>
-      </section>
 
       <section className="wrap section">
         <div className="section-head">
           <h2 className="section-title">
-            <span className="num">→</span>What a verdict does — and does not — guarantee
+            <span className="num">→</span>What a proof does and doesn’t promise
           </h2>
           <a className="section-link" href="#/how">
             Read the full method →
@@ -212,29 +162,18 @@ found 1 error`}</pre>
         </div>
         <div className="steps3">
           <div className="stepcard">
-            <h3>Guaranteed (for a proved build)</h3>
-            <p style={{ marginBottom: 0 }}>
-              Assuming the trusted base is correct — the AnTT kernel, the front end, the library contracts,
-              the machine model and the compiler executable — every run of a verified executable has no
-              undefined behavior for any input and thread schedule, and meets <code>main</code>'s contract.
-            </p>
+            <h3>Promised</h3>
+            <p style={{ marginBottom: 0 }}>No undefined behavior, and the contract holds for every input — assuming the trusted base.</p>
           </div>
           <div className="stepcard">
-            <h3>Not guaranteed</h3>
-            <p style={{ marginBottom: 0 }}>
-              A verified program can still abort from stack or heap exhaustion. Nothing is proved about
-              time, memory use, liveness of I/O, or side channels. A contract can be weaker than you meant.
-              Rattle and AnTT are research previews with known holes, and the <code>rattle</code> binary
-              itself is not verified.
-            </p>
+            <h3>Not promised</h3>
+            <p style={{ marginBottom: 0 }}>Running out of stack, timing, side channels, or a contract weaker than you meant.</p>
           </div>
           <div className="stepcard">
             <h3>On this site</h3>
             <p style={{ marginBottom: 0 }}>
-              Browser simulations (tests, wallet) are labelled as simulations. Verification results are
-              recorded, not live: each is a real <code>rattle-run</code> at commit{" "}
-              <span className="mono">{meta.rattle_commit.slice(0, 8)}</span>. No result is estimated or
-              fabricated. If a proof failed, we say the obligation is open — not that we found a bug.
+              Verdicts are recorded runs at commit <span className="mono">{meta.rattle_commit.slice(0, 8)}</span>, not
+              live. Tests and the wallet run in your browser.
             </p>
           </div>
         </div>

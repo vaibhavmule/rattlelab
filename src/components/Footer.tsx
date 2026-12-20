@@ -16,8 +16,7 @@ export function Footer({ repoUrl, commit }: Props) {
               </span>
             </div>
             <span>
-              An independent, interactive lab for Rattle, Anthropic's verified Rust-like language. Every
-              verification result shown on this site was recorded by running the real compiler at commit{" "}
+              An independent lab for Rattle. Verdicts recorded at commit{" "}
               <span className="mono">{commit.slice(0, 8)}</span>.
             </span>
           </div>

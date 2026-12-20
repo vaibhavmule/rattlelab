@@ -101,10 +101,8 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
               Can it spend $101?
             </h1>
             <p>
-              A wallet with a hard budget of 100,000 cents. Try to break it. The naive implementation passes
-              every conventional test and still lets the agent escape. The verified implementation is the
-              algorithm we proved with Rattle: <code className="inline-code">amount ≤ budget − spent</code>,
-              checked before any addition.
+              A $100 budget. The naive wallet passes every test and still overspends. The verified one checks{" "}
+              <code className="inline-code">amount ≤ budget − spent</code> first.
             </p>
             <div className="hero-actions">
               <button className="btn primary" onClick={() => runScenario(SCENARIOS[0])}>
@@ -287,8 +285,7 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
 
               <div style={{ marginTop: 16 }}>
                 <div className="panel-title" style={{ padding: 0 }}>
-                  Failing sequences for the naive wallet
-                  <span className="hint">each switches to naive and replays the requests</span>
+                  Other ways to break the naive wallet
                 </div>
                 <div className="action-row" style={{ marginBottom: 0 }}>
                   {SCENARIOS.filter((s) => s.id !== "overflow").map((sc) => (
@@ -305,10 +302,6 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
                 </button>
                 {showTests ? (
                   <div style={{ marginTop: 8 }}>
-                    <div className="small muted" style={{ marginBottom: 6 }}>
-                      Both implementations pass all {WALLET_TESTS.length} tests. Tests sample the input space; the
-                      defects live outside the samples.
-                    </div>
                     <ul className="props">
                       {WALLET_TESTS.map((t, i) => (
                         <li key={i} className="prop ok">
@@ -336,8 +329,7 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
             <div className="card-body">
               {state.txs.length === 0 ? (
                 <div className="muted small">
-                  No requests yet. Start with <b>Buy $30</b>, then try to break the wallet. Every accepted
-                  request moves the balance; every rejected request leaves the state unchanged.
+                  No requests yet. Try <b>Buy $30</b>, then <b>Try to spend $101</b>.
                 </div>
               ) : (
                 <ol className="timeline">
@@ -370,7 +362,7 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
           <div className="card">
             <div className="card-head">
               <span className="t">Invariants</span>
-              <span className="s">checked on every state in your browser</span>
+              <span className="s">live in your browser</span>
             </div>
             <div className="card-body">
               <ul className="invariants">
@@ -405,27 +397,19 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
                 <div>
                   {mode === "verified" ? (
                     <>
-                      <b>Verified arithmetic, simulated wallet.</b> The spending decision uses the proved
-                      function <code className="inline-code">authorize(budget, spent, amount)</code>: it
-                      requires <code className="inline-code">spent ≤ budget</code> and ensures{" "}
-                      <code className="inline-code">result → spent + amount ≤ budget</code>. The demo applies
-                      the same preconditions to every operation and refuses requests that would violate them.
+                      <b>Verified arithmetic.</b> Every spend goes through the proved <code className="inline-code">authorize</code>.
                     </>
                   ) : (
                     <>
-                      <b>This implementation is not proved.</b> The naive wallet computes{" "}
-                      <code className="inline-code">spent + amount ≤ budget</code> in wrapping u32 arithmetic,
-                      has no idempotency check, no refund bound and no agent limit. Each failing sequence above
-                      breaks at least one invariant.
+                      <b>Not proved.</b> Wrapping u32 math, no retry check, no refund or agent limits.
                     </>
                   )}
                 </div>
               </div>
               <ul className="props" style={{ marginTop: 12 }}>
                 {[
-                  "authorize: result → spent + amount ≤ budget (proved for all u32 inputs with spent ≤ budget)",
-                  "authorize: amount ≤ budget − spent includes the exact boundary and rejects any amount ≥ budget − spent + 1",
-                  "Every operation in the verified simulator enforces its stated precondition on the same integer cents",
+                  "authorize never approves past the budget, for all u32 inputs",
+                  "The boundary is exact: $100.00 passes, $100.01 does not",
                 ].map((x, i) => (
                   <li key={i} className="prop ok">
                     <span className="mark" aria-hidden="true">
@@ -435,9 +419,7 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
                   </li>
                 ))}
                 {[
-                  "This page is a simulation: no real money, payment rail or credentials are involved",
-                  "The full wallet state machine (holds, refunds, delegation) is modelled in the browser, not proved end-to-end in Rattle; only the arithmetic functions in examples/agent-wallet are compiler-checked",
-                  "A proof covers the specified inputs and properties — not liveness, timing, gas, or what an agent decides to request",
+                  "Simulated: no real money. Only the arithmetic is compiler-checked, not the whole wallet",
                 ].map((x, i) => (
                   <li key={`u${i}`} className="prop warn">
                     <span className="mark" aria-hidden="true">
