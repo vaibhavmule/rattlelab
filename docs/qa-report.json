@@ -1,0 +1,172 @@
+{
+  "url": "https://rattle.aft.page",
+  "checks": [
+    {
+      "name": "title present",
+      "ok": true,
+      "detail": "RattleLab — Prove your code is correct"
+    },
+    {
+      "name": "hero headline",
+      "ok": true,
+      "detail": "Your code passed every test. Can you prove it is correct?"
+    },
+    {
+      "name": "lab visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "five example tabs",
+      "ok": true,
+      "detail": "5"
+    },
+    {
+      "name": "broken status shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hash updates on toggle",
+      "ok": true,
+      "detail": "/lab/01-overflow/fixed"
+    },
+    {
+      "name": "custom input result appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "run tests shows pass count",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "editor renders source",
+      "ok": true,
+      "detail": "// RattleLab example 01 — integer overflow // Fixe"
+    },
+    {
+      "name": "example 01-overflow deep link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "example 02-bounds deep link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "example 03-bank deep link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "example 04-tickets deep link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "example 05-agent-spending deep link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent headline",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "agent starts at $100.00",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "naive overflow breaks invariant",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "verified resets to $100.00",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "buy $30 reduces to $70.00",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "try $101 rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "retry rejected as duplicate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: no horizontal overflow on home",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: lab visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: no horizontal overflow on agent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: no horizontal overflow on bench (table scrolls inside)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "http status 200",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "meta description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "og:title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "og:image reachable",
+      "ok": true,
+      "detail": "https://rattle.aft.page/og.png -> 200"
+    },
+    {
+      "name": "favicon reachable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no failed requests",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "console_errors": [],
+  "failed_requests": [],
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0
+  }
+}

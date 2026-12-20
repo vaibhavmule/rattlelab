@@ -66,4 +66,4 @@ Includes:
 — pipeline that turns compiler logs into the site data
 
 Live: https://rattle.aft.page
-Built with @aft_page
+Built with AFT: https://aft.page
