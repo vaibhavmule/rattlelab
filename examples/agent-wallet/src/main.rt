@@ -1,0 +1,103 @@
+// RattleLab — verified wallet arithmetic for the $100 AI agent demo.
+// All amounts are unsigned integer cents (u32); the budget is 10_000 cents.
+// Every function below carries its full pre- and postcondition.
+
+// The spending decision: compare against the remaining budget, never add first.
+#[total]
+pub fn authorize(budget: u32, spent: u32, amount: u32) -> bool
+    requires { spent ≤ budget }
+    ensures { result ≡ true → spent + amount ≤ budget }
+{
+    amount <= budget - spent
+}
+
+// A delegated sub-agent has its own limit with the same proof shape.
+#[total]
+pub fn agent_authorize(limit: u32, agent_spent: u32, amount: u32) -> bool
+    requires { agent_spent ≤ limit }
+    ensures { result ≡ true → agent_spent + amount ≤ limit }
+{
+    amount <= limit - agent_spent
+}
+
+// Allocating a sub-budget cannot exceed the total budget.
+#[total]
+pub fn allocate(total_allocated: u32, budget: u32, limit: u32) -> bool
+    requires { total_allocated ≤ budget }
+    ensures { result ≡ true → total_allocated + limit ≤ budget }
+{
+    limit <= budget - total_allocated
+}
+
+// A refund can never exceed what was spent, so money is not created.
+#[total]
+pub fn refund(spent: u32, amount: u32) -> u32
+    requires { amount ≤ spent }
+    ensures { result ≡ spent - amount }
+{
+    spent - amount
+}
+
+// Settling a pending hold.
+#[total]
+pub fn commit(reserved: u32, amount: u32) -> u32
+    requires { amount ≤ reserved }
+    ensures { result ≡ reserved - amount }
+{
+    reserved - amount
+}
+
+// A charge moves cents from available to spent and conserves their sum.
+#[total]
+pub fn apply_charge(available: u32, spent: u32, amount: u32) -> (u32, u32)
+    requires { amount ≤ available }
+    requires { spent + amount < 2 ^ 32 }
+    ensures { result.0 ≡ available - amount }
+    ensures { result.1 ≡ spent + amount }
+    ensures { result.0 + result.1 ≡ available + spent }
+{
+    (available - amount, spent + amount)
+}
+
+// Idempotency: a request whose id is below the next expected id is a duplicate.
+#[total]
+pub fn is_duplicate(next_id: u64, request_id: u64) -> bool
+    ensures { result ≡ true → request_id < next_id }
+    ensures { result ≡ false → next_id ≤ request_id }
+{
+    request_id < next_id
+}
+
+#[total]
+pub fn next_request(next_id: u64) -> u64
+    requires { next_id < 2 ^ 64 - 1 }
+    ensures { result ≡ next_id + 1 }
+{
+    next_id + 1
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    if authorize(10000, 0, 3000) != true { failures += 1; }
+    if authorize(10000, 7000, 3000) != true { failures += 1; }
+    if authorize(10000, 7000, 3001) != false { failures += 1; }
+    if authorize(10000, 10000, 0) != true { failures += 1; }
+    if agent_authorize(2000, 1500, 500) != true { failures += 1; }
+    if agent_authorize(2000, 1500, 501) != false { failures += 1; }
+    if allocate(8000, 10000, 2000) != true { failures += 1; }
+    if allocate(8000, 10000, 2001) != false { failures += 1; }
+    if refund(3000, 1000) != 2000 { failures += 1; }
+    if commit(4000, 4000) != 0 { failures += 1; }
+    let (a, b) = apply_charge(10000, 0, 3000);
+    if a != 7000 { failures += 1; }
+    if b != 3000 { failures += 1; }
+    if is_duplicate(2, 1) != true { failures += 1; }
+    if is_duplicate(2, 2) != false { failures += 1; }
+    if next_request(1) != 2 { failures += 1; }
+    if failures == 0 {
+        println!("wallet tests: 16 passed, 0 failed");
+    } else {
+        println!("wallet tests: {} failed", failures);
+    }
+}

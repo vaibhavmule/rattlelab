@@ -1,0 +1,3 @@
+$ rattle-run --proved --name clamp bench/tasks/01-clamp/reference
+bench reference tests: 4 passed, 0 failed
+[exit 0]

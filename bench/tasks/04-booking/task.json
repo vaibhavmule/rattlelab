@@ -1,0 +1,31 @@
+{
+  "id": "04-booking",
+  "title": "Ticket booking without overselling",
+  "difficulty": "medium",
+  "summary": "Accept or reject a booking against remaining inventory; prove no overselling.",
+  "requires": [
+    "sold ≤ capacity"
+  ],
+  "ensures": [
+    "sold ≤ result",
+    "result ≤ capacity",
+    "result ≡ sold ⊎ result ≡ sold + requested"
+  ],
+  "tests": [
+    "book(100, 0, 5) == 5",
+    "book(100, 3, 4) == 7",
+    "book(10, 0, 10) == 10",
+    "book(10, 9, 1) == 10",
+    "book(50, 20, 30) == 50"
+  ],
+  "reference": "bench/tasks/04-booking/reference",
+  "crate_name": "booking",
+  "immutable_files": [
+    "TASK.md"
+  ],
+  "immutable_hashes": {
+    "TASK.md": "1dd2739845e7293794ed251535c41f008e6b8d0eab13ceeeadd58a5efab1c46a"
+  },
+  "spec_sha256": "459ca233be4f043f5fd8ecd43aa3410fe714d276790cca343658826c81dbdccb",
+  "verification_command": "rattle-run --proved --name booking <submission>"
+}

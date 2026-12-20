@@ -1,0 +1,3 @@
+$ rattle-run --proved examples/agent-wallet
+wallet tests: 16 passed, 0 failed
+[exit 0]

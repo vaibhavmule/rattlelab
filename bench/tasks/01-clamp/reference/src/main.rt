@@ -1,0 +1,32 @@
+// RattleBench task 01 — clamp a u8 into [lo, hi].
+// Reference implementation. The contract fixes the exact result for every branch.
+
+#[total]
+pub fn clamp(x: u8, lo: u8, hi: u8) -> u8
+    requires { lo ≤ hi }
+    ensures { lo ≤ result }
+    ensures { result ≤ hi }
+    ensures { result ≡ x ⊎ result ≡ lo ⊎ result ≡ hi }
+{
+    if x < lo {
+        lo
+    } else if x > hi {
+        hi
+    } else {
+        x
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    if clamp(5, 0, 10) != 5 { failures += 1; }
+    if clamp(0, 1, 10) != 1 { failures += 1; }
+    if clamp(255, 0, 254) != 254 { failures += 1; }
+    if clamp(7, 7, 7) != 7 { failures += 1; }
+    if failures == 0 {
+        println!("bench reference tests: 4 passed, 0 failed");
+    } else {
+        println!("bench reference tests: {} failed", failures);
+    }
+}

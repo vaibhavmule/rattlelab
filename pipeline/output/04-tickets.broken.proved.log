@@ -1,0 +1,46 @@
+$ rattle-run --proved examples/04-tickets/broken
+error: `book` has goals that its tactic doesn't prove
+ --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/04-tickets/broken/src/main.rt:6:1
+  |
+6 | pub fn book(capacity: u8, sold: u8, requested: u8) -> u8
+  | ^
+      this-call : ThisCall
+      args : { capacity : ℕ; sold : ℕ; requested : ℕ; }
+      ranges : { capacity : args.capacity < (2 ^ 8); sold : args.sold < (2 ^ 8); requested : args.requested < (2 ^ 8); }
+      if-requested-capacity : { value : ℕ; branch :
+      | inl way
+        if-requested-capacity : { is : args.requested ≤ args.capacity; }
+        wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.sold, other = args.requested, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 8); }
+        value-is : if-requested-capacity.value ≡ wrapping_add.result
+      | inr way
+        if-requested-capacity : { is : args.capacity < args.requested; }
+        value-is : if-requested-capacity.value ≡ args.sold
+      }
+      ranges-if-requested-capacity : { value : if-requested-capacity.value < (2 ^ 8); }
+    goal returns, line 15 : ⟦sold ≤ result⟧ where sold = args.sold, result = if-requested-capacity.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.book-ensures-value {𝓁} record {} known.this-call known.args.capacity known.args.sold known.args.requested known.if-requested-capacity.value`
+      -- at `known.args.sold` = `255`, `known.if-requested-capacity.value` = `0`, `known.args.capacity` = `1`, `known.args.requested` = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256`
+      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `0`
+    goal returns-clause-unnamed-2, line 15 : ⟦result ≤ capacity⟧ where capacity = args.capacity, result = if-requested-capacity.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.book-ensures-unnamed-2 {𝓁} record {} known.this-call known.args.capacity known.args.sold known.args.requested known.if-requested-capacity.value`
+      -- at `known.args.capacity` = `0`, `known.if-requested-capacity.value` = `1`, `known.args.sold` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `1`
+      -- `known.args.requested` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `0`
+    goal returns-clause-unnamed-3, line 15 : ⟦result ≡ sold ⊎ result ≡ sold + requested⟧ where sold = args.sold, requested = args.requested, result = if-requested-capacity.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.book-ensures-unnamed-3 {𝓁} record {} known.this-call known.args.capacity known.args.sold known.args.requested known.if-requested-capacity.value`
+      -- at `known.args.sold` = `255`, `known.args.requested` = `1`, `known.if-requested-capacity.value` = `0`, `known.args.capacity` = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256`
+      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.broken.crate.needs use book-returns-goal
+      pub book-returns {𝓁} : book-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      book-returns known = grind_qf
+
+found 1 error
+[elapsed 211s]
+[exit 1]

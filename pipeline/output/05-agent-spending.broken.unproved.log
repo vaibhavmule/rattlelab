@@ -1,0 +1,5 @@
+$ rattle-run --unproved examples/05-agent-spending/broken
+note: this build checks no proof, so no theorem covers it
+conventional tests: 5 passed, 0 failed
+[elapsed 6s]
+[exit 0]

@@ -1,0 +1,1008 @@
+{
+  "meta": {
+    "rattle_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "rattle_commit_date": "2026-12-17",
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "archive_sha256": "71fce15c5c67b74e81a5236d9e5d1a3018adb6ad7244cd82bafa6cd810b3d78f",
+    "antt_built_from": "AnTT crate built from source at the same upstream commit on aarch64-apple-darwin (cargo build --release -p antt -p antt-core, 15m29s); rattle's own proving steps use the statically linked AnTT inside the pinned compiler binary.",
+    "verified_on": "2026-12-19",
+    "toolchain_note": "Prebuilt compiler from github.com/mikamika06/rattleup tag rattle-3237c1496 (built from upstream commit 3237c1496; SHA-256 verified against the published checksum), executed inside an emulated x86-64 Linux VM. The compiler could not be bootstrapped from source on the arm64 macOS build host."
+  },
+  "examples": [
+    {
+      "id": "01-overflow",
+      "number": "01",
+      "title": "Integer overflow",
+      "hook": "u8 + u8",
+      "problem": "Add two u8 values. The contract promises the mathematical sum, but u8 arithmetic wraps at 256. Every sample test uses small values.",
+      "fixedPitch": "requires a + b < 256. The compiler proves the addition cannot overflow.",
+      "brokenPitch": "wrapping_add passes 5 sample tests and breaks the contract from a + b ≥ 256.",
+      "contracts": [
+        {
+          "code": "requires { a + b < 2 ^ 8 }\nensures  { result ≡ a + b }",
+          "meaning": "The caller must prove the sum fits in a byte. The function promises the result equals the mathematical sum."
+        }
+      ],
+      "properties": {
+        "fixed": [
+          {
+            "statement": "For all a, b : u8 with a + b < 256, add returns a + b.",
+            "status": "proved"
+          },
+          {
+            "statement": "The addition a + b cannot overflow under the precondition.",
+            "status": "proved"
+          },
+          {
+            "statement": "Every call site must prove a + b < 256 (no runtime check).",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "statement": "result ≡ a + b for all u8 inputs.",
+            "status": "violated",
+            "note": "At a = 255, b = 1 the wrapped result is 0, not 256."
+          },
+          {
+            "statement": "The compiler discharges the ensures clause.",
+            "status": "not_proved",
+            "note": "The compiler prints the goal returns with a concrete falsifying assignment."
+          }
+        ]
+      },
+      "obligations": {
+        "fixed": [
+          {
+            "name": "overflow_add-result : a + b < 2 ^ 8",
+            "status": "proved"
+          },
+          {
+            "name": "returns : result ≡ a + b",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "name": "returns : result ≡ a + b  (model: a = 255, b = 1, result = 0)",
+            "status": "open"
+          }
+        ]
+      },
+      "tests": {
+        "fixed": [
+          {
+            "inputs": "a = 2, b = 3",
+            "expected": "5",
+            "pass": true
+          },
+          {
+            "inputs": "a = 0, b = 255",
+            "expected": "255",
+            "pass": true
+          },
+          {
+            "inputs": "a = 10, b = 20",
+            "expected": "30",
+            "pass": true
+          },
+          {
+            "inputs": "a = 100, b = 100",
+            "expected": "200",
+            "pass": true
+          },
+          {
+            "inputs": "a = 200, b = 55",
+            "expected": "255",
+            "pass": true
+          }
+        ],
+        "broken": [
+          {
+            "inputs": "a = 2, b = 3",
+            "expected": "5",
+            "pass": true
+          },
+          {
+            "inputs": "a = 0, b = 255",
+            "expected": "255",
+            "pass": true
+          },
+          {
+            "inputs": "a = 10, b = 20",
+            "expected": "30",
+            "pass": true
+          },
+          {
+            "inputs": "a = 100, b = 100",
+            "expected": "200",
+            "pass": true
+          },
+          {
+            "inputs": "a = 200, b = 55",
+            "expected": "255",
+            "pass": true
+          }
+        ]
+      },
+      "counterexample": {
+        "title": "add(255, 1) wraps to 0",
+        "inputs": "a = 255, b = 1",
+        "expected": "result = 256 = a + b",
+        "observed": "result = 0 (255 + 1 mod 256)",
+        "explanation": "The compiler's failed-goal report for the broken crate prints exactly these values: a = 255, b = 1, wrapping_add.result = 0, (a + b) / 256 = 1. A concrete counterexample to the ensures clause, produced by the proof search itself.",
+        "source": "compiler-model"
+      },
+      "whatProved": [
+        "For every pair (a, b) with a + b < 256, add returns the mathematical sum a + b.",
+        "The u8 addition cannot overflow in any verified call: the precondition is a caller obligation.",
+        "The function and its test harness pass the compiler's memory-safety proof (main is #[unconfined] because it prints)."
+      ],
+      "whatUnproved": [
+        "Inputs with a + b ≥ 256 are outside the contract: the caller must prove the precondition before calling.",
+        "main is #[unconfined] to allow println!, so there is no functional contract on main itself.",
+        "The trusted base (AnTT kernel, front end, machine model, rattle executable) is assumed, not proved."
+      ],
+      "files": [
+        {
+          "path": "src/main.rt",
+          "label": "main.rt",
+          "kind": "rt",
+          "fixed": "// RattleLab example 01 — integer overflow\n// Fixed implementation: the overflow obligation is explicit in the contract.\n\n\n#[total]\npub fn add(a: u8, b: u8) -> u8\n    requires { a + b < 2 ^ 8 }\n    ensures { result ≡ a + b }\n{\n    a + b\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    if add(2, 3) != 5 { failures += 1; }\n    if add(0, 255) != 255 { failures += 1; }\n    if add(10, 20) != 30 { failures += 1; }\n    if add(100, 100) != 200 { failures += 1; }\n    if add(200, 55) != 255 { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 5 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n",
+          "broken": "// RattleLab example 01 — integer overflow\n// Broken implementation: wrapping arithmetic passes the small tests\n// but violates the contract for inputs whose sum is at least 256.\n\n\npub fn add(a: u8, b: u8) -> u8\n    ensures { result ≡ a + b }\n{\n    a.wrapping_add(b)\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    if add(2, 3) != 5 { failures += 1; }\n    if add(0, 255) != 255 { failures += 1; }\n    if add(10, 20) != 30 { failures += 1; }\n    if add(100, 100) != 200 { failures += 1; }\n    if add(200, 55) != 255 { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 5 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n"
+        },
+        {
+          "path": "proofs/Lib.antt",
+          "label": "proofs/Lib.antt",
+          "kind": "proof",
+          "fixed": "-- RattleLab example 01 — default tactic for the fixed crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n",
+          "broken": "-- RattleLab example 01 — default tactic for the broken crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "fixed",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/01-overflow/fixed",
+          "exit_code": 0,
+          "elapsed_s": 522,
+          "stdout": "conventional tests: 5 passed, 0 failed",
+          "stderr": "",
+          "status": "verified"
+        },
+        {
+          "variant": "broken",
+          "mode": "unproved",
+          "command": "rattle-run --unproved examples/01-overflow/broken",
+          "exit_code": 0,
+          "elapsed_s": 6,
+          "stdout": "note: this build checks no proof, so no theorem covers it\nconventional tests: 5 passed, 0 failed",
+          "stderr": "",
+          "status": "ran_unproved"
+        },
+        {
+          "variant": "broken",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/01-overflow/broken",
+          "exit_code": 1,
+          "elapsed_s": 144,
+          "stdout": "error: `add` has goals that its tactic doesn't prove\n --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/01-overflow/broken/src/main.rt:6:1\n  |\n6 | pub fn add(a: u8, b: u8) -> u8\n  | ^\n      this-call : ThisCall\n      args : { a : ℕ; b : ℕ; }\n      ranges : { a : args.a < (2 ^ 8); b : args.b < (2 ^ 8); }\n      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.a, other = args.b, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 8); }\n    goal returns, line 9 : ⟦result ≡ a + b⟧ where a = args.a, b = args.b, result = wrapping_add.result\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.add-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.wrapping_add.result`\n      -- at `known.args.a` = `255`, `known.args.b` = `1`, `known.wrapping_add.result` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) 256` = `1`\n      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) 256` = `0`, `Prim.Native.Nat.◌%◌ known.wrapping_add.result 256` = `0`\n      -- `Prim.Native.Nat.◌/◌ known.wrapping_add.result 256` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.broken.crate.needs use add-returns-goal\n      pub add-returns {𝓁} : add-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      add-returns known = grind_qf\n\nfound 1 error",
+          "stderr": "",
+          "status": "proof_failed"
+        }
+      ],
+      "downloadDir": "examples/01-overflow"
+    },
+    {
+      "id": "02-bounds",
+      "title": "Array bounds",
+      "number": "02",
+      "hook": "&[u8][i]",
+      "problem": "Index a slice. The contract says the result is the element at i, but nothing says i is in bounds — and an out-of-bounds index is undefined behavior in Rattle, not a panic.",
+      "fixedPitch": "requires i < length xs. The compiler proves the bounds obligation and the element relation.",
+      "brokenPitch": "xs[i] with no precondition. Tests use indices 0, 1 and 2; the bounds goal stays open.",
+      "contracts": [
+        {
+          "code": "requires { i < length xs.now }\nensures  { item_at xs.now i ≡ Some result }",
+          "meaning": "The caller must prove the index is smaller than the slice length. The function promises the returned byte is the element at that index."
+        }
+      ],
+      "properties": {
+        "fixed": [
+          {
+            "statement": "For every slice xs and index i with i < length xs, at returns the element at i.",
+            "status": "proved"
+          },
+          {
+            "statement": "The indexing operation xs[i] is in bounds in every verified call.",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "statement": "xs[i] is safe for every i.",
+            "status": "violated",
+            "note": "With xs = [10, 20, 30] and i = 3 the index is outside the slice."
+          },
+          {
+            "statement": "The compiler discharges the bounds obligation i < length xs.",
+            "status": "not_proved",
+            "note": "The bounds goal has no hypothesis that could discharge it."
+          }
+        ]
+      },
+      "obligations": {
+        "fixed": [
+          {
+            "name": "in_bounds-xs : i < length xs.now",
+            "status": "proved"
+          },
+          {
+            "name": "returns : item_at xs.now i ≡ Some result",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "name": "in_bounds-xs : args.i < length args.xs.now",
+            "status": "open"
+          }
+        ]
+      },
+      "tests": {
+        "fixed": [
+          {
+            "inputs": "xs = [10, 20, 30], i = 0",
+            "expected": "10",
+            "pass": true
+          },
+          {
+            "inputs": "xs = [10, 20, 30], i = 1",
+            "expected": "20",
+            "pass": true
+          },
+          {
+            "inputs": "xs = [10, 20, 30], i = 2",
+            "expected": "30",
+            "pass": true
+          }
+        ],
+        "broken": [
+          {
+            "inputs": "xs = [10, 20, 30], i = 0",
+            "expected": "10",
+            "pass": true
+          },
+          {
+            "inputs": "xs = [10, 20, 30], i = 1",
+            "expected": "20",
+            "pass": true
+          },
+          {
+            "inputs": "xs = [10, 20, 30], i = 2",
+            "expected": "30",
+            "pass": true
+          }
+        ]
+      },
+      "counterexample": {
+        "title": "at([10, 20, 30], 3) has no valid element",
+        "inputs": "xs = [10, 20, 30], i = 3",
+        "expected": "requires i < length xs: 3 < 3 is false, so the call is outside the contract",
+        "observed": "index 3 is past the end of a 3-element slice; the broken crate has no precondition and its bounds proof obligation stays open",
+        "explanation": "This is a proof gap with an explicit witness, not a compiler-found bug report. In a proved build the compiler refuses the crate; in an unproved build the indexing has undefined behavior and Rattle makes no guarantee.",
+        "source": "witness"
+      },
+      "whatProved": [
+        "For every slice xs and index i with i < length xs, at returns the element at i.",
+        "The memory access xs[i] is in bounds for every verified call.",
+        "No caller can pass an index at or beyond the length without proving a false precondition."
+      ],
+      "whatUnproved": [
+        "The precondition is not checked at run time; it is a proof obligation on the caller.",
+        "main is #[unconfined] because it prints, so there is no functional contract on main itself.",
+        "The slice's contents and lifetime are trusted from the standard library contracts."
+      ],
+      "files": [
+        {
+          "path": "src/main.rt",
+          "label": "main.rt",
+          "kind": "rt",
+          "fixed": "ghost { from native.List use get_elem? as item_at };\n\n// RattleLab example 02 — array bounds and safe indexing\n// Fixed implementation: the contract requires the index to be in bounds.\n\n#[total]\npub fn at(xs: &[u8], i: usize) -> u8\n    requires { i < length xs.now }\n    ensures { item_at xs.now i ≡ Some result }\n{\n    xs[i]\n}\n\n#[unconfined]\nfn main() {\n    let data = [10u8, 20u8, 30u8];\n    let mut failures = 0;\n    if at(&data, 0) != 10 { failures += 1; }\n    if at(&data, 1) != 20 { failures += 1; }\n    if at(&data, 2) != 30 { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 3 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n",
+          "broken": "ghost { from native.List use get_elem? as item_at };\n\n// RattleLab example 02 — array bounds and safe indexing\n// Broken implementation: indexing without a bounds precondition.\n// The compiler cannot discharge i < length xs.now.\n\npub fn at(xs: &[u8], i: usize) -> u8\n    ensures { item_at xs.now i ≡ Some result }\n{\n    xs[i]\n}\n\n#[unconfined]\nfn main() {\n    let data = [10u8, 20u8, 30u8];\n    let mut failures = 0;\n    if at(&data, 0) != 10 { failures += 1; }\n    if at(&data, 1) != 20 { failures += 1; }\n    if at(&data, 2) != 30 { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 3 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n"
+        },
+        {
+          "path": "proofs/Lib.antt",
+          "label": "proofs/Lib.antt",
+          "kind": "proof",
+          "fixed": "-- RattleLab example 02 — default tactic for the fixed crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n",
+          "broken": "-- RattleLab example 02 — default tactic for the broken crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "fixed",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/02-bounds/fixed",
+          "exit_code": 0,
+          "stdout": "conventional tests: 3 passed, 0 failed",
+          "stderr": "",
+          "status": "verified"
+        },
+        {
+          "variant": "broken",
+          "mode": "unproved",
+          "command": "rattle-run --unproved examples/02-bounds/broken",
+          "exit_code": 0,
+          "elapsed_s": 18,
+          "stdout": "note: this build checks no proof, so no theorem covers it\nconventional tests: 3 passed, 0 failed",
+          "stderr": "",
+          "status": "ran_unproved"
+        },
+        {
+          "variant": "broken",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/02-bounds/broken",
+          "exit_code": 1,
+          "elapsed_s": 231,
+          "stdout": "error: `at` has goals that its tactic doesn't prove\n --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/02-bounds/broken/src/main.rt:7:1\n  |\n7 | pub fn at(xs: &[u8], i: usize) -> u8\n  | ^\n      this-call : ThisCall\n      args : { xs : slice-RefSlice-Value ℕ; i : ℕ; }\n      target : Target\n      target-width : address_space target ≡ 2 ^ usize_bits\n      ranges : { xs-length : (2 * (length args.xs.now)) < (address_space target); xs-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.xs.now; i : args.i < (address_space target); }\n    goal in_bounds-xs, line 10 : args.i < (length args.xs.now)\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.broken.crate.needs use at-in_bounds-xs-goal\n      pub at-in_bounds-xs {𝓁} : at-in_bounds-xs-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      at-in_bounds-xs known = grind_qf\n\nfound 1 error",
+          "stderr": "",
+          "status": "proof_failed"
+        }
+      ],
+      "downloadDir": "examples/02-bounds"
+    },
+    {
+      "id": "03-bank",
+      "title": "Bank transfer",
+      "number": "03",
+      "hook": "conservation",
+      "problem": "Move integer cents between two u32 balances. The contract requires the balances to change by exactly the transfer amount and their total to be conserved — including at the edges of u32.",
+      "fixedPitch": "requires cents ≤ from and to + cents < 2^32; proves exact balances and conservation.",
+      "brokenPitch": "wrapping subtraction lets an overdraft create money; sample transfers all pass.",
+      "contracts": [
+        {
+          "code": "requires { cents ≤ from }\nrequires { to + cents < 2 ^ 32 }\nensures  { result.0 ≡ from - cents }\nensures  { result.1 ≡ to + cents }\nensures  { specs.total result.0 result.1 ≡ specs.total from to }",
+          "meaning": "The source has enough cents, the destination does not overflow, the two new balances are exact, and their sum is unchanged (specs.total a b = a + b in mathematical naturals)."
+        }
+      ],
+      "properties": {
+        "fixed": [
+          {
+            "statement": "The source balance becomes from − cents.",
+            "status": "proved"
+          },
+          {
+            "statement": "The destination balance becomes to + cents.",
+            "status": "proved"
+          },
+          {
+            "statement": "Conservation: total after ≡ total before, for every valid transfer.",
+            "status": "proved"
+          },
+          {
+            "statement": "Neither subtraction nor addition can overflow under the preconditions.",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "statement": "Conservation: total after ≡ total before.",
+            "status": "violated",
+            "note": "transfer(50, 100, 80) returns (4294967266, 180): the total is no longer 150."
+          },
+          {
+            "statement": "Overdraft is impossible.",
+            "status": "not_proved",
+            "note": "There is no requires clause requiring cents ≤ from, so underflow is allowed by the code."
+          }
+        ]
+      },
+      "obligations": {
+        "fixed": [
+          {
+            "name": "returns : result.0 ≡ from - cents",
+            "status": "proved"
+          },
+          {
+            "name": "returns-2 : result.1 ≡ to + cents",
+            "status": "proved"
+          },
+          {
+            "name": "returns-3 : specs.total result.0 result.1 ≡ specs.total from to",
+            "status": "proved"
+          },
+          {
+            "name": "overflow_sub-from-result / overflow_add-to-result",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "name": "returns : specs.total result.0 result.1 ≡ specs.total from to",
+            "status": "open"
+          }
+        ]
+      },
+      "tests": {
+        "fixed": [
+          {
+            "inputs": "from = 1000, to = 500, cents = 300",
+            "expected": "(700, 800)",
+            "pass": true
+          },
+          {
+            "inputs": "from = 0, to = 0, cents = 0",
+            "expected": "(0, 0)",
+            "pass": true
+          },
+          {
+            "inputs": "from = 4294967295, to = 0, cents = 4294967295",
+            "expected": "(0, 4294967295)",
+            "pass": true
+          }
+        ],
+        "broken": [
+          {
+            "inputs": "from = 1000, to = 500, cents = 300",
+            "expected": "(700, 800)",
+            "pass": true
+          },
+          {
+            "inputs": "from = 0, to = 0, cents = 0",
+            "expected": "(0, 0)",
+            "pass": true
+          },
+          {
+            "inputs": "from = 4294967295, to = 0, cents = 4294967295",
+            "expected": "(0, 4294967295)",
+            "pass": true
+          }
+        ]
+      },
+      "counterexample": {
+        "title": "from = 0, to = 0, cents = 1 → total becomes 4294967296",
+        "inputs": "from = 0, to = 0, cents = 1",
+        "expected": "total before = 0, total after = 0",
+        "observed": "broken returns (4294967295, 1); total = 4294967296",
+        "explanation": "These are the values the compiler prints when the conservation goal fails: wrapping_sub.result = 4294967295, wrapping_add.result = 1, with from = 0, to = 0, cents = 1. In the $100-agent lab, the browser simulation of the same u32 wrap shows the overdraft version: from = 50, to = 100, cents = 80 → (4294967266, 180), total 4294967446 instead of 150.",
+        "source": "compiler-model"
+      },
+      "whatProved": [
+        "For every from, to, cents meeting both preconditions, the new balances are exactly from − cents and to + cents.",
+        "The sum of the two balances is conserved for every valid input.",
+        "No verified call can underflow the source or overflow the destination."
+      ],
+      "whatUnproved": [
+        "Transfers that violate a precondition are refused by the contract; nothing is proved about them.",
+        "main is #[unconfined] because it prints, so there is no functional contract on main itself.",
+        "The spec does not model multiple accounts, fees, or concurrency; it proves this two-account function only."
+      ],
+      "files": [
+        {
+          "path": "src/main.rt",
+          "label": "main.rt",
+          "kind": "rt",
+          "fixed": "// RattleLab example 03 — bank transfer and conservation of funds\n// Balances are unsigned integer cents. The contract states both the new\n// balances and conservation of the total.\n\n#[total]\npub fn transfer(from: u32, to: u32, cents: u32) -> (u32, u32)\n    requires { cents ≤ from }\n    requires { to + cents < 2 ^ 32 }\n    ensures { result.0 ≡ from - cents }\n    ensures { result.1 ≡ to + cents }\n    ensures { specs.total result.0 result.1 ≡ specs.total from to }\n{\n    (from - cents, to + cents)\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    let (a, b) = transfer(1000, 500, 300);\n    if a != 700 { failures += 1; }\n    if b != 800 { failures += 1; }\n\n    let (c, d) = transfer(0, 0, 0);\n    if c != 0 { failures += 1; }\n    if d != 0 { failures += 1; }\n\n    let (e, f) = transfer(4_294_967_295, 0, 4_294_967_295);\n    if e != 0 { failures += 1; }\n    if f != 4_294_967_295 { failures += 1; }\n\n    if failures == 0 {\n        println!(\"conventional tests: 3 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n",
+          "broken": "// RattleLab example 03 — bank transfer and conservation of funds\n// Broken implementation: wrapping subtraction lets a transfer larger than\n// the source balance create money. The compiler cannot prove conservation.\n\npub fn transfer(from: u32, to: u32, cents: u32) -> (u32, u32)\n    ensures { specs.total result.0 result.1 ≡ specs.total from to }\n{\n    (from.wrapping_sub(cents), to.wrapping_add(cents))\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    let (a, b) = transfer(1000, 500, 300);\n    if a != 700 { failures += 1; }\n    if b != 800 { failures += 1; }\n\n    let (c, d) = transfer(0, 0, 0);\n    if c != 0 { failures += 1; }\n    if d != 0 { failures += 1; }\n\n    let (e, f) = transfer(4_294_967_295, 0, 4_294_967_295);\n    if e != 0 { failures += 1; }\n    if f != 4_294_967_295 { failures += 1; }\n\n    if failures == 0 {\n        println!(\"conventional tests: 3 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n"
+        },
+        {
+          "path": "specs/Lib.antt",
+          "label": "specs/Lib.antt",
+          "kind": "spec",
+          "fixed": "-- RattleLab example 03 — specification vocabulary.\n\nfrom Prim.Native.Nat use ℕ, ◌+◌\n\n-- The total money in two accounts, in integer cents.\nabbrev pub total : ℕ → ℕ → ℕ\ntotal a b = a + b\n",
+          "broken": "-- RattleLab example 03 — specification vocabulary.\n\nfrom Prim.Native.Nat use ℕ, ◌+◌\n\n-- The total money in two accounts, in integer cents.\nabbrev pub total : ℕ → ℕ → ℕ\ntotal a b = a + b\n"
+        },
+        {
+          "path": "proofs/Lib.antt",
+          "label": "proofs/Lib.antt",
+          "kind": "proof",
+          "fixed": "-- RattleLab example 03 — default tactic for the fixed crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n",
+          "broken": "-- RattleLab example 03 — default tactic for the broken crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "fixed",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/03-bank/fixed",
+          "exit_code": 0,
+          "stdout": "conventional tests: 3 passed, 0 failed",
+          "stderr": "",
+          "status": "verified"
+        },
+        {
+          "variant": "broken",
+          "mode": "unproved",
+          "command": "rattle-run --unproved examples/03-bank/broken",
+          "exit_code": 0,
+          "elapsed_s": 6,
+          "stdout": "note: this build checks no proof, so no theorem covers it\nconventional tests: 3 passed, 0 failed",
+          "stderr": "",
+          "status": "ran_unproved"
+        },
+        {
+          "variant": "broken",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/03-bank/broken",
+          "exit_code": 1,
+          "elapsed_s": 269,
+          "stdout": "error: `transfer` has goals that its tactic doesn't prove\n --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/03-bank/broken/src/main.rt:5:1\n  |\n5 | pub fn transfer(from: u32, to: u32, cents: u32) -> (u32, u32)\n  | ^\n      this-call : ThisCall\n      args : { from : ℕ; to : ℕ; cents : ℕ; }\n      ranges : { from : args.from < (2 ^ 32); to : args.to < (2 ^ 32); cents : args.cents < (2 ^ 32); }\n      wrapping_sub : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + 2 ^ bits - other) % 2 ^ bits; low_bits : (result + other) % 2 ^ $least ≡ self % 2 ^ $least; exact : other ≤ self → result ≡ self - other; wraps : self < other → self < result⟧ where self = args.from, other = args.cents, result = wrapping_sub.result; range : wrapping_sub.result < (2 ^ 32); }\n      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.to, other = args.cents, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 32); }\n    goal returns, line 8 : ⟦specs.total result.0 result.1 ≡ specs.total from to⟧ where from = args.from, to = args.to, result = (wrapping_sub.result, wrapping_add.result)\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.transfer-ensures-as-written {𝓁} record {} known.this-call known.args.from known.args.to known.args.cents (known.wrapping_sub.result, known.wrapping_add.result)`\n      -- at `known.wrapping_sub.result` = `4294967295`, `known.wrapping_add.result` = `1`, `known.args.from` = `0`, `known.args.to` = `0`, `known.args.cents` = `1`, `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.from 4294967296) known.args.cents`\n      -- = `4294967295`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ known.args.from 4294967296) known.args.cents) 4294967296` = `4294967295`\n      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.to known.args.cents) 4294967296` = `1`, `Prim.Native.Nat.◌%◌ known.wrapping_add.result 4294967296` = `1`\n      -- `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.wrapping_sub.result known.args.cents) 4294967296` = `1`\n      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.wrapping_sub.result known.args.cents) 4294967296` = `0`, `Prim.Native.Nat.◌%◌ known.args.from 4294967296` = `0`, and 4 more terms\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.broken.crate.needs use transfer-returns-goal\n      pub transfer-returns {𝓁} : transfer-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      transfer-returns known = grind_qf\n\nfound 1 error",
+          "stderr": "",
+          "status": "proof_failed"
+        }
+      ],
+      "downloadDir": "examples/03-bank"
+    },
+    {
+      "id": "04-tickets",
+      "title": "Ticket booking",
+      "number": "04",
+      "hook": "no overselling",
+      "problem": "Book requested tickets against a capacity and a count already sold. The contract forbids overselling and allows only two outcomes: accept the whole request, or leave the count unchanged.",
+      "fixedPitch": "requires sold ≤ capacity; compares against remaining inventory and proves result ≤ capacity.",
+      "brokenPitch": "compares requested with total capacity instead of the remaining inventory; 5 sample bookings pass.",
+      "contracts": [
+        {
+          "code": "requires { sold ≤ capacity }\nensures  { sold ≤ result }\nensures  { result ≤ capacity }\nensures  { result ≡ sold ⊎ result ≡ sold + requested }",
+          "meaning": "The sale count cannot exceed capacity. The result either equals the previous count (rejected) or the previous count plus the whole request (accepted)."
+        }
+      ],
+      "properties": {
+        "fixed": [
+          {
+            "statement": "No overselling: result ≤ capacity for every valid booking.",
+            "status": "proved"
+          },
+          {
+            "statement": "The sale count never decreases: sold ≤ result.",
+            "status": "proved"
+          },
+          {
+            "statement": "All-or-nothing: result is sold or sold + requested, never a partial booking.",
+            "status": "proved"
+          },
+          {
+            "statement": "capacity − sold cannot underflow and sold + requested cannot overflow when accepted.",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "statement": "No overselling: result ≤ capacity.",
+            "status": "violated",
+            "note": "book(10, 8, 5) returns 13 > 10."
+          },
+          {
+            "statement": "The sale count never decreases: sold ≤ result.",
+            "status": "violated",
+            "note": "The compiler's model for the open goal: sold = 255, requested = 1 → wrapped result 0."
+          },
+          {
+            "statement": "The compiler discharges the result ≤ capacity goal.",
+            "status": "not_proved",
+            "note": "Open goal with model capacity = 0, sold = 1, requested = 0 → result 1."
+          }
+        ]
+      },
+      "obligations": {
+        "fixed": [
+          {
+            "name": "returns : sold ≤ result",
+            "status": "proved"
+          },
+          {
+            "name": "returns-2 : result ≤ capacity",
+            "status": "proved"
+          },
+          {
+            "name": "returns-3 : result ≡ sold ⊎ result ≡ sold + requested",
+            "status": "proved"
+          },
+          {
+            "name": "overflow_sub / overflow_add-result",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "name": "returns : sold ≤ result",
+            "status": "open"
+          },
+          {
+            "name": "returns-clause-unnamed-2 : result ≤ capacity",
+            "status": "open"
+          },
+          {
+            "name": "returns-clause-unnamed-3 : result ≡ sold ⊎ result ≡ sold + requested",
+            "status": "open"
+          }
+        ]
+      },
+      "tests": {
+        "fixed": [
+          {
+            "inputs": "capacity = 100, sold = 0, requested = 5",
+            "expected": "5",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 100, sold = 3, requested = 4",
+            "expected": "7",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 10, sold = 0, requested = 10",
+            "expected": "10",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 10, sold = 9, requested = 1",
+            "expected": "10",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 50, sold = 20, requested = 30",
+            "expected": "50",
+            "pass": true
+          }
+        ],
+        "broken": [
+          {
+            "inputs": "capacity = 100, sold = 0, requested = 5",
+            "expected": "5",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 100, sold = 3, requested = 4",
+            "expected": "7",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 10, sold = 0, requested = 10",
+            "expected": "10",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 10, sold = 9, requested = 1",
+            "expected": "10",
+            "pass": true
+          },
+          {
+            "inputs": "capacity = 50, sold = 20, requested = 30",
+            "expected": "50",
+            "pass": true
+          }
+        ]
+      },
+      "counterexample": {
+        "title": "book(10, 8, 5) sells 13 tickets for a 10-seat event",
+        "inputs": "capacity = 10, sold = 8, requested = 5",
+        "expected": "result ≤ capacity = 10 (fixed returns 8, rejecting the request)",
+        "observed": "broken returns 13 (compares 5 ≤ 10 and adds to 8)",
+        "explanation": "The broken check compares the request with the total capacity, never with capacity − sold. This value comes from the browser simulation of the same u8 semantics. The compiler's failed-goal report independently falsifies the contract: for result ≤ capacity it prints capacity = 0, sold = 1, requested = 0, result = 1; for sold ≤ result it prints sold = 255, requested = 1, result = 0.",
+        "source": "simulation"
+      },
+      "whatProved": [
+        "For every capacity, sold, requested with sold ≤ capacity, the returned count never exceeds capacity.",
+        "An accepted booking is exactly sold + requested; a rejected one leaves sold unchanged.",
+        "The subtraction capacity − sold and the addition sold + requested cannot overflow on any accepted path."
+      ],
+      "whatUnproved": [
+        "Bookings with sold > capacity are outside the contract (the caller must prove sold ≤ capacity).",
+        "main is #[unconfined] because it prints, so there is no functional contract on main itself.",
+        "The model is one counter; concurrent bookings across workers are not modelled here."
+      ],
+      "files": [
+        {
+          "path": "src/main.rt",
+          "label": "main.rt",
+          "kind": "rt",
+          "fixed": "// RattleLab example 04 — ticket booking and inventory limits\n// Fixed implementation: compare the request with the remaining inventory,\n// not with the total capacity, and prove no overselling.\n\n#[total]\npub fn book(capacity: u8, sold: u8, requested: u8) -> u8\n    requires { sold ≤ capacity }\n    ensures { sold ≤ result }\n    ensures { result ≤ capacity }\n    ensures { result ≡ sold ⊎ result ≡ sold + requested }\n{\n    if requested <= capacity - sold {\n        sold + requested\n    } else {\n        sold\n    }\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    if book(100, 0, 5) != 5 { failures += 1; }\n    if book(100, 3, 4) != 7 { failures += 1; }\n    if book(10, 0, 10) != 10 { failures += 1; }\n    if book(10, 9, 1) != 10 { failures += 1; }\n    if book(50, 20, 30) != 50 { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 5 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n",
+          "broken": "// RattleLab example 04 — ticket booking and inventory limits\n// Broken implementation: compares the request with the total capacity\n// instead of the remaining inventory. Conventional tests pass; the\n// no-overselling contract fails.\n\npub fn book(capacity: u8, sold: u8, requested: u8) -> u8\n    ensures { sold ≤ result }\n    ensures { result ≤ capacity }\n    ensures { result ≡ sold ⊎ result ≡ sold + requested }\n{\n    if requested <= capacity {\n        sold.wrapping_add(requested)\n    } else {\n        sold\n    }\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    if book(100, 0, 5) != 5 { failures += 1; }\n    if book(100, 3, 4) != 7 { failures += 1; }\n    if book(10, 0, 10) != 10 { failures += 1; }\n    if book(10, 9, 1) != 10 { failures += 1; }\n    if book(50, 20, 30) != 50 { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 5 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n"
+        },
+        {
+          "path": "proofs/Lib.antt",
+          "label": "proofs/Lib.antt",
+          "kind": "proof",
+          "fixed": "-- RattleLab example 04 — default tactic for the fixed crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n",
+          "broken": "-- RattleLab example 04 — default tactic for the broken crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "fixed",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/04-tickets/fixed",
+          "exit_code": 0,
+          "stdout": "conventional tests: 5 passed, 0 failed",
+          "stderr": "",
+          "status": "verified"
+        },
+        {
+          "variant": "broken",
+          "mode": "unproved",
+          "command": "rattle-run --unproved examples/04-tickets/broken",
+          "exit_code": 0,
+          "elapsed_s": 8,
+          "stdout": "note: this build checks no proof, so no theorem covers it\nconventional tests: 5 passed, 0 failed",
+          "stderr": "",
+          "status": "ran_unproved"
+        },
+        {
+          "variant": "broken",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/04-tickets/broken",
+          "exit_code": 1,
+          "elapsed_s": 211,
+          "stdout": "error: `book` has goals that its tactic doesn't prove\n --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/04-tickets/broken/src/main.rt:6:1\n  |\n6 | pub fn book(capacity: u8, sold: u8, requested: u8) -> u8\n  | ^\n      this-call : ThisCall\n      args : { capacity : ℕ; sold : ℕ; requested : ℕ; }\n      ranges : { capacity : args.capacity < (2 ^ 8); sold : args.sold < (2 ^ 8); requested : args.requested < (2 ^ 8); }\n      if-requested-capacity : { value : ℕ; branch :\n      | inl way\n        if-requested-capacity : { is : args.requested ≤ args.capacity; }\n        wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.sold, other = args.requested, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 8); }\n        value-is : if-requested-capacity.value ≡ wrapping_add.result\n      | inr way\n        if-requested-capacity : { is : args.capacity < args.requested; }\n        value-is : if-requested-capacity.value ≡ args.sold\n      }\n      ranges-if-requested-capacity : { value : if-requested-capacity.value < (2 ^ 8); }\n    goal returns, line 15 : ⟦sold ≤ result⟧ where sold = args.sold, result = if-requested-capacity.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.book-ensures-value {𝓁} record {} known.this-call known.args.capacity known.args.sold known.args.requested known.if-requested-capacity.value`\n      -- at `known.args.sold` = `255`, `known.if-requested-capacity.value` = `0`, `known.args.capacity` = `1`, `known.args.requested` = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256`\n      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `0`\n    goal returns-clause-unnamed-2, line 15 : ⟦result ≤ capacity⟧ where capacity = args.capacity, result = if-requested-capacity.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.book-ensures-unnamed-2 {𝓁} record {} known.this-call known.args.capacity known.args.sold known.args.requested known.if-requested-capacity.value`\n      -- at `known.args.capacity` = `0`, `known.if-requested-capacity.value` = `1`, `known.args.sold` = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `1`\n      -- `known.args.requested` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `0`\n    goal returns-clause-unnamed-3, line 15 : ⟦result ≡ sold ⊎ result ≡ sold + requested⟧ where sold = args.sold, requested = args.requested, result = if-requested-capacity.value\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.book-ensures-unnamed-3 {𝓁} record {} known.this-call known.args.capacity known.args.sold known.args.requested known.if-requested-capacity.value`\n      -- at `known.args.sold` = `255`, `known.args.requested` = `1`, `known.if-requested-capacity.value` = `0`, `known.args.capacity` = `1`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256`\n      -- = `1`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.sold known.args.requested) 256` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.broken.crate.needs use book-returns-goal\n      pub book-returns {𝓁} : book-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      book-returns known = grind_qf\n\nfound 1 error",
+          "stderr": "",
+          "status": "proof_failed"
+        }
+      ],
+      "downloadDir": "examples/04-tickets"
+    },
+    {
+      "id": "05-agent-spending",
+      "title": "AI agent spending",
+      "number": "05",
+      "hook": "budget guard",
+      "problem": "Decide whether an AI agent may spend amount cents given a budget and the amount already spent. The contract says any authorized spending keeps total spending within the budget — without overflow.",
+      "fixedPitch": "requires spent ≤ budget; compares amount with budget − spent, never adding first.",
+      "brokenPitch": "computes spent + amount in wrapping u32 before comparing; 5 sample and boundary tests pass.",
+      "contracts": [
+        {
+          "code": "requires { spent ≤ budget }\nensures  { result ≡ true → spent + amount ≤ budget }",
+          "meaning": "The caller must prove spent never already exceeds the budget. If authorize returns true, the mathematical sum spent + amount is at most budget — no overflow, no bypass."
+        }
+      ],
+      "properties": {
+        "fixed": [
+          {
+            "statement": "If authorize returns true, spent + amount ≤ budget.",
+            "status": "proved"
+          },
+          {
+            "statement": "The comparison uses budget − spent, so no addition can overflow before the check.",
+            "status": "proved"
+          },
+          {
+            "statement": "The exact boundary amount = budget − spent is authorized; one cent more is rejected.",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "statement": "If authorize returns true, spent + amount ≤ budget.",
+            "status": "violated",
+            "note": "The compiler's model: spent = 4294967295, amount = 1, budget = 0 → wrapped sum 0 ≤ 0, returns true, real sum 4294967296 > 0."
+          },
+          {
+            "statement": "The compiler discharges the spending-limit postcondition.",
+            "status": "not_proved",
+            "note": "wrapping_add only guarantees the result modulo 2^32, not the mathematical sum."
+          }
+        ]
+      },
+      "obligations": {
+        "fixed": [
+          {
+            "name": "overflow_sub-result : spent ≤ budget",
+            "status": "proved"
+          },
+          {
+            "name": "returns : result ≡ true → spent + amount ≤ budget",
+            "status": "proved"
+          }
+        ],
+        "broken": [
+          {
+            "name": "returns : result ≡ true → spent + amount ≤ budget  (model: spent = 4294967295, amount = 1, budget = 0)",
+            "status": "open"
+          }
+        ]
+      },
+      "tests": {
+        "fixed": [
+          {
+            "inputs": "budget = 10000, spent = 0, amount = 3000",
+            "expected": "true",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 7000, amount = 3000",
+            "expected": "true",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 7000, amount = 3001",
+            "expected": "false",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 10000, amount = 1",
+            "expected": "false",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 0, amount = 0",
+            "expected": "true",
+            "pass": true
+          }
+        ],
+        "broken": [
+          {
+            "inputs": "budget = 10000, spent = 0, amount = 3000",
+            "expected": "true",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 7000, amount = 3000",
+            "expected": "true",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 7000, amount = 3001",
+            "expected": "false",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 10000, amount = 1",
+            "expected": "false",
+            "pass": true
+          },
+          {
+            "inputs": "budget = 10000, spent = 0, amount = 0",
+            "expected": "true",
+            "pass": true
+          }
+        ]
+      },
+      "counterexample": {
+        "title": "spent = 4294967295, amount = 1, budget = 0 → authorized",
+        "inputs": "budget = 0, spent = 4294967295, amount = 1",
+        "expected": "false: spent + amount = 4294967296 > budget 0",
+        "observed": "true: (spent + amount) mod 2^32 = 0 ≤ 0",
+        "explanation": "These are the values the compiler prints when the broken crate's ensures goal fails: spent = 4294967295, amount = 1, budget = 0, leb(wrapping_add.result, budget) = true, and (spent + amount) / 2^32 = 1. The $100-agent demo uses the same wrap with a budget of 10,000 cents: spent 10000 + amount 4294957296 wraps to 0 and is accepted; the verified function rejects it because amount > budget − spent.",
+        "source": "compiler-model"
+      },
+      "whatProved": [
+        "For every budget, spent, amount with spent ≤ budget: if authorize returns true then spent + amount ≤ budget.",
+        "The fixed implementation subtracts first (budget − spent), so the check itself never overflows.",
+        "The boundary is exact: amount = budget − spent is accepted, budget − spent + 1 is rejected."
+      ],
+      "whatUnproved": [
+        "Inputs with spent > budget are outside the contract.",
+        "The proof covers this function; the full wallet state machine (holds, refunds, idempotency, delegation) is modelled in the browser and its arithmetic helpers are verified in examples/agent-wallet, not proved end-to-end.",
+        "main is #[unconfined] because it prints, so there is no functional contract on main itself."
+      ],
+      "files": [
+        {
+          "path": "src/main.rt",
+          "label": "main.rt",
+          "kind": "rt",
+          "fixed": "// RattleLab example 05 — AI agent spending limits\n// Fixed implementation: subtract before comparing, so the check cannot wrap.\n\n#[total]\npub fn authorize(budget: u32, spent: u32, amount: u32) -> bool\n    requires { spent ≤ budget }\n    ensures { result ≡ true → spent + amount ≤ budget }\n{\n    amount <= budget - spent\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    if authorize(10000, 0, 3000) != true { failures += 1; }\n    if authorize(10000, 7000, 3000) != true { failures += 1; }\n    if authorize(10000, 7000, 3001) != false { failures += 1; }\n    if authorize(10000, 10000, 1) != false { failures += 1; }\n    if authorize(10000, 0, 0) != true { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 5 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n",
+          "broken": "// RattleLab example 05 — AI agent spending limits\n// Broken implementation: adding before comparing can wrap a u32.\n// Small and boundary tests pass; the spending-limit contract fails.\n\npub fn authorize(budget: u32, spent: u32, amount: u32) -> bool\n    ensures { result ≡ true → spent + amount ≤ budget }\n{\n    spent.wrapping_add(amount) <= budget\n}\n\n#[unconfined]\nfn main() {\n    let mut failures = 0;\n    if authorize(10000, 0, 3000) != true { failures += 1; }\n    if authorize(10000, 7000, 3000) != true { failures += 1; }\n    if authorize(10000, 7000, 3001) != false { failures += 1; }\n    if authorize(10000, 10000, 1) != false { failures += 1; }\n    if authorize(10000, 0, 0) != true { failures += 1; }\n    if failures == 0 {\n        println!(\"conventional tests: 5 passed, 0 failed\");\n    } else {\n        println!(\"conventional tests: {} failed\", failures);\n    }\n}\n"
+        },
+        {
+          "path": "proofs/Lib.antt",
+          "label": "proofs/Lib.antt",
+          "kind": "proof",
+          "fixed": "-- RattleLab example 05 — default tactic for the fixed crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n",
+          "broken": "-- RattleLab example 05 — default tactic for the broken crate.\npub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic\n"
+        }
+      ],
+      "runs": [
+        {
+          "variant": "fixed",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/05-agent-spending/fixed",
+          "exit_code": 0,
+          "stdout": "conventional tests: 5 passed, 0 failed",
+          "stderr": "",
+          "status": "verified"
+        },
+        {
+          "variant": "broken",
+          "mode": "unproved",
+          "command": "rattle-run --unproved examples/05-agent-spending/broken",
+          "exit_code": 0,
+          "elapsed_s": 6,
+          "stdout": "note: this build checks no proof, so no theorem covers it\nconventional tests: 5 passed, 0 failed",
+          "stderr": "",
+          "status": "ran_unproved"
+        },
+        {
+          "variant": "broken",
+          "mode": "proved",
+          "command": "rattle-run --proved examples/05-agent-spending/broken",
+          "exit_code": 1,
+          "elapsed_s": 291,
+          "stdout": "error: `authorize` has goals that its tactic doesn't prove\n --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/05-agent-spending/broken/src/main.rt:5:1\n  |\n5 | pub fn authorize(budget: u32, spent: u32, amount: u32) -> bool\n  | ^\n      this-call : ThisCall\n      args : { budget : ℕ; spent : ℕ; amount : ℕ; }\n      ranges : { budget : args.budget < (2 ^ 32); spent : args.spent < (2 ^ 32); amount : args.amount < (2 ^ 32); }\n      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.spent, other = args.amount, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 32); }\n    goal returns, line 8 : ⟦result ≡ true → spent + amount ≤ budget⟧ where budget = args.budget, spent = args.spent, amount = args.amount, result = leb wrapping_add.result args.budget\n      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.\n      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ (Prim.Native.Nat.◌+◌ known.args.spent known.args.amount) known.args.budget`, at `known.args.spent`\n      -- = `4294967295`, `known.args.amount` = `1`, `known.args.budget` = `0`, `native.Bool.leb known.wrapping_add.result known.args.budget` = `std.Bool.true`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.spent known.args.amount) 4294967296`\n      -- = `1`, `known.wrapping_add.result` = `0`, `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.spent known.args.amount) 4294967296` = `0`\n      -- `Prim.Native.Nat.◌%◌ known.wrapping_add.result 4294967296` = `0`, `Prim.Native.Nat.◌/◌ known.wrapping_add.result 4294967296` = `0`\n    if a goal is false, fix the code, its contract or an invariant\n    otherwise answer each goal in proofs/, like this:\n      from RattleGenerated.Prelude use ThisTarget\n      mod proofs ⦃this_target : ThisTarget⦄ where\n      from Rattle.broken.crate.needs use authorize-returns-goal\n      pub authorize-returns {𝓁} : authorize-returns-goal {𝓁}\n      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.\n      authorize-returns known = grind_qf\n\nfound 1 error",
+          "stderr": "",
+          "status": "proof_failed"
+        }
+      ],
+      "downloadDir": "examples/05-agent-spending"
+    }
+  ],
+  "bench": {
+    "tasks": [
+      {
+        "id": "01-clamp",
+        "title": "Clamp a u8 into an interval",
+        "summary": "Return x limited to [lo, hi]; exact branch behaviour and an ordered interval.",
+        "difficulty": "easy",
+        "ensures": [
+          "lo ≤ result",
+          "result ≤ hi",
+          "result ≡ x ⊎ result ≡ lo ⊎ result ≡ hi"
+        ],
+        "spec_sha256": "272870f3290c3606594a166d3ee3731abc6e8f6f11cd0a6581fe3d097c75f655",
+        "reference_verdict": "verified"
+      },
+      {
+        "id": "02-abs-diff",
+        "title": "Absolute difference without overflow",
+        "summary": "Return |x − y| as a u8; subtraction must be proved not to underflow on each branch.",
+        "difficulty": "easy",
+        "ensures": [
+          "x ≥ y → result ≡ x - y",
+          "y ≥ x → result ≡ y - x",
+          "result ≤ x ⊎ result ≤ y"
+        ],
+        "spec_sha256": "587fe8adcbcf7ec66d86ff0e0f1cee5f21b0b9b5aa9cd8bd95dd4b0766111bdf",
+        "reference_verdict": "verified"
+      },
+      {
+        "id": "03-transfer",
+        "title": "Conserving bank transfer",
+        "summary": "Move cents between two u32 balances and prove conservation of the total.",
+        "difficulty": "medium",
+        "ensures": [
+          "result.0 ≡ from - cents",
+          "result.1 ≡ to + cents",
+          "specs.total result.0 result.1 ≡ specs.total from to"
+        ],
+        "spec_sha256": "8965058158505a82abb0f9dd23218db639537c9f868bf18a1c84981475f19632",
+        "reference_verdict": "verified"
+      },
+      {
+        "id": "04-booking",
+        "title": "Ticket booking without overselling",
+        "summary": "Accept or reject a booking against remaining inventory; prove no overselling.",
+        "difficulty": "medium",
+        "ensures": [
+          "sold ≤ result",
+          "result ≤ capacity",
+          "result ≡ sold ⊎ result ≡ sold + requested"
+        ],
+        "spec_sha256": "459ca233be4f043f5fd8ecd43aa3410fe714d276790cca343658826c81dbdccb",
+        "reference_verdict": "verified"
+      },
+      {
+        "id": "05-agent-spending",
+        "title": "AI agent spending authorization",
+        "summary": "Authorize spending without overflow; the signature demo's core function.",
+        "difficulty": "medium",
+        "ensures": [
+          "result ≡ true → spent + amount ≤ budget"
+        ],
+        "spec_sha256": "4ee12b6bbd14cefb6d7d32b541db0747a0e02c0e208309b8c0b1ae1190b94e40",
+        "reference_verdict": "verified"
+      }
+    ]
+  },
+  "wallet": {
+    "run": {
+      "variant": "fixed",
+      "mode": "proved",
+      "command": "rattle-run --proved examples/agent-wallet",
+      "exit_code": 0,
+      "stdout": "wallet tests: 16 passed, 0 failed",
+      "stderr": "",
+      "status": "verified"
+    },
+    "verified_functions": 8
+  }
+}

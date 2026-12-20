@@ -1,0 +1,5 @@
+$ rattle-run --unproved examples/02-bounds/broken
+note: this build checks no proof, so no theorem covers it
+conventional tests: 3 passed, 0 failed
+[elapsed 18s]
+[exit 0]

@@ -1,0 +1,3 @@
+$ rattle-run --proved --name agent_spending bench/tasks/05-agent-spending/reference
+conventional tests: 5 passed, 0 failed
+[exit 0]

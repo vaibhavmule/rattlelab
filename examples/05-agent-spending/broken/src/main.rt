@@ -1,0 +1,24 @@
+// RattleLab example 05 — AI agent spending limits
+// Broken implementation: adding before comparing can wrap a u32.
+// Small and boundary tests pass; the spending-limit contract fails.
+
+pub fn authorize(budget: u32, spent: u32, amount: u32) -> bool
+    ensures { result ≡ true → spent + amount ≤ budget }
+{
+    spent.wrapping_add(amount) <= budget
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    if authorize(10000, 0, 3000) != true { failures += 1; }
+    if authorize(10000, 7000, 3000) != true { failures += 1; }
+    if authorize(10000, 7000, 3001) != false { failures += 1; }
+    if authorize(10000, 10000, 1) != false { failures += 1; }
+    if authorize(10000, 0, 0) != true { failures += 1; }
+    if failures == 0 {
+        println!("conventional tests: 5 passed, 0 failed");
+    } else {
+        println!("conventional tests: {} failed", failures);
+    }
+}

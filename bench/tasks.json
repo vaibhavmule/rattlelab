@@ -1,0 +1,80 @@
+{
+  "name": "RattleBench",
+  "version": "0.1.0",
+  "protocol": {
+    "pinned_commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "verification": "rattle-run --proved <submission> must exit 0; conventional tests must exit 0; immutable files must be unchanged",
+    "no_estimates": true
+  },
+  "tasks": [
+    {
+      "id": "01-clamp",
+      "title": "Clamp a u8 into an interval",
+      "difficulty": "easy",
+      "summary": "Return x limited to [lo, hi]; exact branch behaviour and an ordered interval.",
+      "ensures": [
+        "lo ≤ result",
+        "result ≤ hi",
+        "result ≡ x ⊎ result ≡ lo ⊎ result ≡ hi"
+      ],
+      "spec_sha256": "272870f3290c3606594a166d3ee3731abc6e8f6f11cd0a6581fe3d097c75f655",
+      "verification_command": "rattle-run --proved --name clamp bench/tasks/01-clamp/reference",
+      "reference": "bench/tasks/01-clamp/reference"
+    },
+    {
+      "id": "02-abs-diff",
+      "title": "Absolute difference without overflow",
+      "difficulty": "easy",
+      "summary": "Return |x − y| as a u8; subtraction must be proved not to underflow on each branch.",
+      "ensures": [
+        "x ≥ y → result ≡ x - y",
+        "y ≥ x → result ≡ y - x",
+        "result ≤ x ⊎ result ≤ y"
+      ],
+      "spec_sha256": "587fe8adcbcf7ec66d86ff0e0f1cee5f21b0b9b5aa9cd8bd95dd4b0766111bdf",
+      "verification_command": "rattle-run --proved --name abs_diff bench/tasks/02-abs-diff/reference",
+      "reference": "bench/tasks/02-abs-diff/reference"
+    },
+    {
+      "id": "03-transfer",
+      "title": "Conserving bank transfer",
+      "difficulty": "medium",
+      "summary": "Move cents between two u32 balances and prove conservation of the total.",
+      "ensures": [
+        "result.0 ≡ from - cents",
+        "result.1 ≡ to + cents",
+        "specs.total result.0 result.1 ≡ specs.total from to"
+      ],
+      "spec_sha256": "8965058158505a82abb0f9dd23218db639537c9f868bf18a1c84981475f19632",
+      "verification_command": "rattle-run --proved --name transfer bench/tasks/03-transfer/reference",
+      "reference": "bench/tasks/03-transfer/reference"
+    },
+    {
+      "id": "04-booking",
+      "title": "Ticket booking without overselling",
+      "difficulty": "medium",
+      "summary": "Accept or reject a booking against remaining inventory; prove no overselling.",
+      "ensures": [
+        "sold ≤ result",
+        "result ≤ capacity",
+        "result ≡ sold ⊎ result ≡ sold + requested"
+      ],
+      "spec_sha256": "459ca233be4f043f5fd8ecd43aa3410fe714d276790cca343658826c81dbdccb",
+      "verification_command": "rattle-run --proved --name booking bench/tasks/04-booking/reference",
+      "reference": "bench/tasks/04-booking/reference"
+    },
+    {
+      "id": "05-agent-spending",
+      "title": "AI agent spending authorization",
+      "difficulty": "medium",
+      "summary": "Authorize spending without overflow; the signature demo's core function.",
+      "ensures": [
+        "result ≡ true → spent + amount ≤ budget"
+      ],
+      "spec_sha256": "4ee12b6bbd14cefb6d7d32b541db0747a0e02c0e208309b8c0b1ae1190b94e40",
+      "verification_command": "rattle-run --proved --name agent_spending bench/tasks/05-agent-spending/reference",
+      "reference": "bench/tasks/05-agent-spending/reference"
+    }
+  ]
+}

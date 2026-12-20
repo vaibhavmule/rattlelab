@@ -1,0 +1,3 @@
+$ rattle-run --proved --name abs_diff bench/tasks/02-abs-diff/reference
+bench reference tests: 4 passed, 0 failed
+[exit 0]

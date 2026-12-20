@@ -1,0 +1,2 @@
+-- RattleLab example 01 — default tactic for the fixed crate.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

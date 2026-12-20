@@ -1,0 +1,32 @@
+{
+  "id": "03-transfer",
+  "title": "Conserving bank transfer",
+  "difficulty": "medium",
+  "summary": "Move cents between two u32 balances and prove conservation of the total.",
+  "requires": [
+    "cents ≤ from",
+    "to + cents < 2 ^ 32"
+  ],
+  "ensures": [
+    "result.0 ≡ from - cents",
+    "result.1 ≡ to + cents",
+    "specs.total result.0 result.1 ≡ specs.total from to"
+  ],
+  "tests": [
+    "transfer(1000, 500, 300) == (700, 800)",
+    "transfer(0, 0, 0) == (0, 0)",
+    "transfer(4294967295, 0, 4294967295) == (0, 4294967295)"
+  ],
+  "reference": "bench/tasks/03-transfer/reference",
+  "crate_name": "transfer",
+  "immutable_files": [
+    "TASK.md",
+    "reference/specs/Lib.antt"
+  ],
+  "immutable_hashes": {
+    "TASK.md": "ff6b4c36853f4e5d2260ac58c7fa0a1cd1421405f82e6d2fd75476196c62f5d3",
+    "reference/specs/Lib.antt": "746e7c10f71a2c7f9d33c974771969e2c7e2fe23aaf72a67ff47c56fc7ff53cd"
+  },
+  "spec_sha256": "8965058158505a82abb0f9dd23218db639537c9f868bf18a1c84981475f19632",
+  "verification_command": "rattle-run --proved --name transfer <submission>"
+}

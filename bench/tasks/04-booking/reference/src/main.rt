@@ -1,0 +1,32 @@
+// RattleLab example 04 — ticket booking and inventory limits
+// Fixed implementation: compare the request with the remaining inventory,
+// not with the total capacity, and prove no overselling.
+
+#[total]
+pub fn book(capacity: u8, sold: u8, requested: u8) -> u8
+    requires { sold ≤ capacity }
+    ensures { sold ≤ result }
+    ensures { result ≤ capacity }
+    ensures { result ≡ sold ⊎ result ≡ sold + requested }
+{
+    if requested <= capacity - sold {
+        sold + requested
+    } else {
+        sold
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    if book(100, 0, 5) != 5 { failures += 1; }
+    if book(100, 3, 4) != 7 { failures += 1; }
+    if book(10, 0, 10) != 10 { failures += 1; }
+    if book(10, 9, 1) != 10 { failures += 1; }
+    if book(50, 20, 30) != 50 { failures += 1; }
+    if failures == 0 {
+        println!("conventional tests: 5 passed, 0 failed");
+    } else {
+        println!("conventional tests: {} failed", failures);
+    }
+}

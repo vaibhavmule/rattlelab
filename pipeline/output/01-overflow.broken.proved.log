@@ -1,0 +1,28 @@
+$ rattle-run --proved examples/01-overflow/broken
+error: `add` has goals that its tactic doesn't prove
+ --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/01-overflow/broken/src/main.rt:6:1
+  |
+6 | pub fn add(a: u8, b: u8) -> u8
+  | ^
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; }
+      ranges : { a : args.a < (2 ^ 8); b : args.b < (2 ^ 8); }
+      wrapping_add : { result : ℕ; ensures : ⟦value : $at usize_bits λ bits. result ≡ (self + other) % 2 ^ bits; low_bits : result % 2 ^ $least ≡ (self + other) % 2 ^ $least; exact : self ≤ result → result ≡ self + other; at_most : result ≤ self + other⟧ where self = args.a, other = args.b, result = wrapping_add.result; range : wrapping_add.result < (2 ^ 8); }
+    goal returns, line 9 : ⟦result ≡ a + b⟧ where a = args.a, b = args.b, result = wrapping_add.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.broken.contracts.add-ensures-as-written {𝓁} record {} known.this-call known.args.a known.args.b known.wrapping_add.result`
+      -- at `known.args.a` = `255`, `known.args.b` = `1`, `known.wrapping_add.result` = `0`, `Prim.Native.Nat.◌/◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) 256` = `1`
+      -- `Prim.Native.Nat.◌%◌ (Prim.Native.Nat.◌+◌ known.args.a known.args.b) 256` = `0`, `Prim.Native.Nat.◌%◌ known.wrapping_add.result 256` = `0`
+      -- `Prim.Native.Nat.◌/◌ known.wrapping_add.result 256` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.broken.crate.needs use add-returns-goal
+      pub add-returns {𝓁} : add-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      add-returns known = grind_qf
+
+found 1 error
+[elapsed 144s]
+[exit 1]

@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - run: pnpm install --frozen-lockfile
+      - name: Wallet model tests
+        run: node --test tests/wallet.test.ts
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+      - name: Build static site
+        run: pnpm build
+
+  data-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Benchmark specification hashes
+        run: node bench/harness/bench.mjs check-specs
+      - name: Regenerate site data from recorded logs
+        run: node pipeline/generate.mjs
+      - name: Generated data must match the committed file
+        run: git diff --exit-code -- src/data/content.generated.json
+      - name: No recorded "verified" case may be missing its log
+        run: |
+          for id in 01-overflow 02-bounds 03-bank 04-tickets 05-agent-spending; do
+            test -f "pipeline/output/$id.fixed.proved.log"
+            test -f "pipeline/output/$id.broken.proved.log"
+            test -f "pipeline/output/$id.broken.unproved.log"
+          done
+          test -f pipeline/output/agent-wallet.proved.log
+          for id in 01-clamp 02-abs-diff 03-transfer 04-booking 05-agent-spending; do
+            test -f "pipeline/output/bench.$id.proved.log"
+          done
+      # Re-running the compiler itself needs an x86-64 Linux toolchain and the pinned
+      # compiler; that job is documented in docs/REPRODUCIBILITY.md rather than run on
+      # a hosted runner because the upstream bootstrap takes 4-6 hours.

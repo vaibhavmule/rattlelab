@@ -1,0 +1,36 @@
+// RattleLab example 03 — bank transfer and conservation of funds
+// Balances are unsigned integer cents. The contract states both the new
+// balances and conservation of the total.
+
+#[total]
+pub fn transfer(from: u32, to: u32, cents: u32) -> (u32, u32)
+    requires { cents ≤ from }
+    requires { to + cents < 2 ^ 32 }
+    ensures { result.0 ≡ from - cents }
+    ensures { result.1 ≡ to + cents }
+    ensures { specs.total result.0 result.1 ≡ specs.total from to }
+{
+    (from - cents, to + cents)
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    let (a, b) = transfer(1000, 500, 300);
+    if a != 700 { failures += 1; }
+    if b != 800 { failures += 1; }
+
+    let (c, d) = transfer(0, 0, 0);
+    if c != 0 { failures += 1; }
+    if d != 0 { failures += 1; }
+
+    let (e, f) = transfer(4_294_967_295, 0, 4_294_967_295);
+    if e != 0 { failures += 1; }
+    if f != 4_294_967_295 { failures += 1; }
+
+    if failures == 0 {
+        println!("conventional tests: 3 passed, 0 failed");
+    } else {
+        println!("conventional tests: {} failed", failures);
+    }
+}

@@ -1,0 +1,26 @@
+ghost { from native.List use get_elem? as item_at };
+
+// RattleLab example 02 — array bounds and safe indexing
+// Fixed implementation: the contract requires the index to be in bounds.
+
+#[total]
+pub fn at(xs: &[u8], i: usize) -> u8
+    requires { i < length xs.now }
+    ensures { item_at xs.now i ≡ Some result }
+{
+    xs[i]
+}
+
+#[unconfined]
+fn main() {
+    let data = [10u8, 20u8, 30u8];
+    let mut failures = 0;
+    if at(&data, 0) != 10 { failures += 1; }
+    if at(&data, 1) != 20 { failures += 1; }
+    if at(&data, 2) != 30 { failures += 1; }
+    if failures == 0 {
+        println!("conventional tests: 3 passed, 0 failed");
+    } else {
+        println!("conventional tests: {} failed", failures);
+    }
+}

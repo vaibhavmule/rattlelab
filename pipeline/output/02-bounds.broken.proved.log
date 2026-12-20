@@ -1,0 +1,24 @@
+$ rattle-run --proved examples/02-bounds/broken
+error: `at` has goals that its tactic doesn't prove
+ --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/02-bounds/broken/src/main.rt:7:1
+  |
+7 | pub fn at(xs: &[u8], i: usize) -> u8
+  | ^
+      this-call : ThisCall
+      args : { xs : slice-RefSlice-Value ℕ; i : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { xs-length : (2 * (length args.xs.now)) < (address_space target); xs-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.xs.now; i : args.i < (address_space target); }
+    goal in_bounds-xs, line 10 : args.i < (length args.xs.now)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.broken.crate.needs use at-in_bounds-xs-goal
+      pub at-in_bounds-xs {𝓁} : at-in_bounds-xs-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      at-in_bounds-xs known = grind_qf
+
+found 1 error
+[elapsed 231s]
+[exit 1]

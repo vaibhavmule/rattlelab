@@ -1,0 +1,4 @@
+$ rattle-run --proved examples/01-overflow/fixed
+conventional tests: 5 passed, 0 failed
+[elapsed 522s]
+[exit 0]

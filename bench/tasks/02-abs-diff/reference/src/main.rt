@@ -1,0 +1,28 @@
+// RattleBench task 02 — absolute difference of two u8 values without overflow.
+
+#[total]
+pub fn abs_diff(x: u8, y: u8) -> u8
+    ensures { x ≥ y → result ≡ x - y }
+    ensures { y ≥ x → result ≡ y - x }
+    ensures { result ≤ x ⊎ result ≤ y }
+{
+    if x > y {
+        x - y
+    } else {
+        y - x
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    if abs_diff(10, 3) != 7 { failures += 1; }
+    if abs_diff(3, 10) != 7 { failures += 1; }
+    if abs_diff(0, 255) != 255 { failures += 1; }
+    if abs_diff(42, 42) != 0 { failures += 1; }
+    if failures == 0 {
+        println!("bench reference tests: 4 passed, 0 failed");
+    } else {
+        println!("bench reference tests: {} failed", failures);
+    }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "01-clamp",
+  "title": "Clamp a u8 into an interval",
+  "difficulty": "easy",
+  "summary": "Return x limited to [lo, hi]; exact branch behaviour and an ordered interval.",
+  "requires": [
+    "lo ≤ hi"
+  ],
+  "ensures": [
+    "lo ≤ result",
+    "result ≤ hi",
+    "result ≡ x ⊎ result ≡ lo ⊎ result ≡ hi"
+  ],
+  "tests": [
+    "clamp(5, 0, 10) == 5",
+    "clamp(0, 1, 10) == 1",
+    "clamp(255, 0, 254) == 254",
+    "clamp(7, 7, 7) == 7"
+  ],
+  "reference": "bench/tasks/01-clamp/reference",
+  "crate_name": "clamp",
+  "immutable_files": [
+    "TASK.md"
+  ],
+  "immutable_hashes": {
+    "TASK.md": "10dbeb5b655ff9959037b3d4f8f273d456370fed6ddaa62d09ef95f1ea0a3ac7"
+  },
+  "spec_sha256": "272870f3290c3606594a166d3ee3731abc6e8f6f11cd0a6581fe3d097c75f655",
+  "verification_command": "rattle-run --proved --name clamp <submission>"
+}

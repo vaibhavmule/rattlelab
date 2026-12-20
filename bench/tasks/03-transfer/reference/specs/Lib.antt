@@ -1,0 +1,7 @@
+-- RattleLab example 03 — specification vocabulary.
+
+from Prim.Native.Nat use ℕ, ◌+◌
+
+-- The total money in two accounts, in integer cents.
+abbrev pub total : ℕ → ℕ → ℕ
+total a b = a + b

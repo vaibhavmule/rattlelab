@@ -1,0 +1,3 @@
+$ rattle-run --proved --name transfer bench/tasks/03-transfer/reference
+conventional tests: 3 passed, 0 failed
+[exit 0]

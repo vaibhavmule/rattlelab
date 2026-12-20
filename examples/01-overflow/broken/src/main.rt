@@ -1,0 +1,25 @@
+// RattleLab example 01 — integer overflow
+// Broken implementation: wrapping arithmetic passes the small tests
+// but violates the contract for inputs whose sum is at least 256.
+
+
+pub fn add(a: u8, b: u8) -> u8
+    ensures { result ≡ a + b }
+{
+    a.wrapping_add(b)
+}
+
+#[unconfined]
+fn main() {
+    let mut failures = 0;
+    if add(2, 3) != 5 { failures += 1; }
+    if add(0, 255) != 255 { failures += 1; }
+    if add(10, 20) != 30 { failures += 1; }
+    if add(100, 100) != 200 { failures += 1; }
+    if add(200, 55) != 255 { failures += 1; }
+    if failures == 0 {
+        println!("conventional tests: 5 passed, 0 failed");
+    } else {
+        println!("conventional tests: {} failed", failures);
+    }
+}

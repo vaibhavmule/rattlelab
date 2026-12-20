@@ -1,0 +1,29 @@
+{
+  "id": "05-agent-spending",
+  "title": "AI agent spending authorization",
+  "difficulty": "medium",
+  "summary": "Authorize spending without overflow; the signature demo's core function.",
+  "requires": [
+    "spent ≤ budget"
+  ],
+  "ensures": [
+    "result ≡ true → spent + amount ≤ budget"
+  ],
+  "tests": [
+    "authorize(10000, 0, 3000) == true",
+    "authorize(10000, 7000, 3000) == true",
+    "authorize(10000, 7000, 3001) == false",
+    "authorize(10000, 10000, 1) == false",
+    "authorize(10000, 0, 0) == true"
+  ],
+  "reference": "bench/tasks/05-agent-spending/reference",
+  "crate_name": "agent_spending",
+  "immutable_files": [
+    "TASK.md"
+  ],
+  "immutable_hashes": {
+    "TASK.md": "4475ecb7ba5d6f209105ef745a21bf874d6dbc3b559b941c61ed3f74f0894619"
+  },
+  "spec_sha256": "4ee12b6bbd14cefb6d7d32b541db0747a0e02c0e208309b8c0b1ae1190b94e40",
+  "verification_command": "rattle-run --proved --name agent_spending <submission>"
+}
