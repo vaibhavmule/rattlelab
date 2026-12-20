@@ -57,18 +57,13 @@ export function Home({ data, dataset, exampleId, variant, onSelect, onToast }: P
 
           <div className="hero-card" aria-hidden="true">
             <div className="hero-card-bar">
-              <span className="lights">
-                <i />
-                <i />
-                <i />
-              </span>
               recorded run · rattle-run
             </div>
             <div className="hero-card-body">
               <div className="cmd">rattle-run --proved examples/05-agent-spending/fixed</div>
               <div className="ok">
                 {fixedRun
-                  ? `✓ verdict · exit ${fixedRun.exit_code} · ${fixedRun.elapsed_s ?? "?"}s · ${fixedRun.stdout.trim().split("\n")[0] ?? ""}`
+                  ? `✓ verdict · exit ${fixedRun.exit_code} · ${fixedRun.elapsed_s != null ? `${fixedRun.elapsed_s}s · ` : ""}${fixedRun.stdout.trim().split("\n")[0] ?? ""}`
                   : "✓ verdict · exit 0"}
               </div>
               <div className="cmd" style={{ marginTop: 8 }}>

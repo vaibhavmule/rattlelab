@@ -12,30 +12,9 @@ import { HowPage } from "./components/HowPage";
 const data = dataJson as unknown as Dataset;
 const REPO_URL = "https://github.com/vaibhavmule/rattlelab";
 
-function initialTheme(): "dark" | "light" {
-  try {
-    const saved = localStorage.getItem("rattlelab-theme");
-    if (saved === "dark" || saved === "light") return saved;
-  } catch {
-    /* ignore */
-  }
-  return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-}
-
 export default function App() {
   const [route, navigate] = useRoute();
-  const [theme, setTheme] = useState<"dark" | "light">(initialTheme);
   const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    document.documentElement.style.colorScheme = theme;
-    try {
-      localStorage.setItem("rattlelab-theme", theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -63,8 +42,6 @@ export default function App() {
     <>
       <Header
         route={route}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
         repoUrl={REPO_URL}
       />
       {route.page === "home" ? (

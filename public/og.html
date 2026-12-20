@@ -4,11 +4,13 @@
     <meta charset="utf-8" />
     <title>RattleLab — Open Graph card</title>
     <style>
+      @font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); font-style: normal; }
+      @font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       html, body { width: 1200px; height: 630px; overflow: hidden; }
       body {
-        background: #0b0d10;
-        color: #eceff3;
+        background: #f6f4ef;
+        color: #1b1a17;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
         -webkit-font-smoothing: antialiased;
         position: relative;
@@ -21,8 +23,8 @@
         position: absolute;
         inset: 0;
         background-image:
-          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+          linear-gradient(rgba(60, 45, 20, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(60, 45, 20, 0.05) 1px, transparent 1px);
         background-size: 48px 48px;
         mask-image: radial-gradient(120% 100% at 80% 0%, #000 0%, transparent 70%);
       }
@@ -33,7 +35,7 @@
         width: 700px;
         height: 700px;
         border-radius: 50%;
-        background: radial-gradient(circle, rgba(255, 106, 61, 0.22) 0%, transparent 62%);
+        background: radial-gradient(circle, rgba(194, 70, 27, 0.10) 0%, transparent 62%);
       }
       .top {
         display: flex;
@@ -49,33 +51,34 @@
         font-weight: 680;
         letter-spacing: -0.02em;
       }
-      .brand .lab { color: #ff6a3d; }
+      .brand .lab { color: #c2461b; }
       .tag {
         font-family: "SF Mono", ui-monospace, Menlo, monospace;
         font-size: 14px;
-        color: #8b95a3;
-        border: 1px solid #2c333d;
-        background: rgba(17, 20, 25, 0.8);
+        color: #6b675e;
+        border: 1px solid #d3cec2;
+        background: #fffefb;
         border-radius: 999px;
         padding: 7px 14px;
       }
       .mid { position: relative; }
       h1 {
-        font-size: 72px;
-        line-height: 1.03;
-        letter-spacing: -0.04em;
-        font-weight: 660;
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 96px;
+        line-height: 0.98;
+        letter-spacing: -0.012em;
+        font-weight: 400;
         max-width: 1000px;
       }
-      h1 .dim { color: #6b7480; }
-      h1 .accent { color: #ff6a3d; }
+      h1 .dim { color: #6b675e; }
+      h1 .accent { color: #c2461b; font-style: italic; }
       .sub {
         margin-top: 22px;
         font-size: 23px;
-        color: #8b95a3;
+        color: #6b675e;
         letter-spacing: -0.01em;
       }
-      .sub b { color: #c2c8d0; font-weight: 560; }
+      .sub b { color: #1b1a17; font-weight: 560; }
       .bottom {
         position: relative;
         display: flex;
@@ -89,20 +92,20 @@
         gap: 12px;
         font-family: "SF Mono", ui-monospace, Menlo, monospace;
         font-size: 15px;
-        border: 1px solid #1c4634;
-        background: rgba(16, 38, 29, 0.85);
-        color: #3ddc97;
+        border: 1px solid #bcdcc8;
+        background: #e7f3eb;
+        color: #1a7f4b;
         border-radius: 12px;
         padding: 12px 18px;
       }
-      .verdict .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc97; }
-      .verdict .sep { color: #2b5a45; }
+      .verdict .dot { width: 8px; height: 8px; border-radius: 50%; background: #1a7f4b; }
+      .verdict .sep { color: #8fbfa2; }
       .url {
         font-family: "SF Mono", ui-monospace, Menlo, monospace;
         font-size: 18px;
-        color: #eceff3;
+        color: #1b1a17;
       }
-      .url span { color: #6b7480; }
+      .url span { color: #9b968b; }
     </style>
   </head>
   <body>
@@ -111,8 +114,8 @@
     <div class="top">
       <div class="brand">
         <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
-          <rect width="64" height="64" rx="14" fill="#eceff3" />
-          <path d="M18 44V20l14 12 14-12v24" fill="none" stroke="#ff6a3d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <rect width="64" height="64" rx="14" fill="#1b1a17" />
+          <path d="M18 44V20l14 12 14-12v24" fill="none" stroke="#c2461b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
           <circle cx="32" cy="48" r="3.6" fill="#0f8a54" />
         </svg>
         <span>Rattle<span class="lab">Lab</span></span>

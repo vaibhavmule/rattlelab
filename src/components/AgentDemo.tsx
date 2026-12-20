@@ -96,7 +96,7 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
               Signature demo · simulated · integer cents
             </div>
             <h1>
-              I gave an AI agent <span style={{ color: "var(--accent)" }}>$100</span>.
+              I gave an AI agent <span className="accent">$100</span>.
               <br />
               Can it spend $101?
             </h1>
