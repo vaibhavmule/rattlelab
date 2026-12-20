@@ -45,9 +45,15 @@ export function Header({ route, repoUrl }: Props) {
             Rattle<span className="lab">Lab</span>
           </span>
         </a>
-        <nav className={`nav ${open ? "mobile-open" : ""}`} aria-label="Main">
+        <nav id="site-nav" className={`nav ${open ? "mobile-open" : ""}`} aria-label="Main">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className={l.active ? "active" : ""} aria-current={l.active ? "page" : undefined}>
+            <a
+              key={l.href}
+              href={l.href}
+              className={l.active ? "active" : ""}
+              aria-current={l.active ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
               {l.label}
             </a>
           ))}
@@ -64,7 +70,7 @@ export function Header({ route, repoUrl }: Props) {
             onClick={() => setOpen((v) => !v)}
             aria-label="Toggle navigation"
             aria-expanded={open}
-            style={{ display: "none" }}
+            aria-controls="site-nav"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M4 7h16M4 12h16M4 17h16" />

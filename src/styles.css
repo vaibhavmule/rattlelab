@@ -197,6 +197,10 @@ button {
   border-color: var(--line);
 }
 
+.mobile-menu-btn {
+  display: none;
+}
+
 .gh-link {
   display: inline-flex;
   align-items: center;
@@ -1989,6 +1993,9 @@ details.raw pre {
   }
   .nav {
     display: none;
+  }
+  .mobile-menu-btn {
+    display: inline-flex;
   }
   .nav.mobile-open {
     display: flex;
