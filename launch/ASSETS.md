@@ -27,13 +27,13 @@ https://rattle.aft.page (deployed via AFT, build from GitHub commit on main).
 
 | File | Details |
 |---|---|
-| `launch/assets/rattlelab-demo.mp4` | 23.1 s, 1280×720, H.264, ~0.9 MB |
-| `launch/assets/rattlelab-demo.gif` | Same sequence, 1000 px wide, ~1.6 MB, loops |
+| `launch/assets/rattlelab-demo.mp4` | 21 s, 1280×800, H.264, ~0.5 MB |
+| `launch/assets/rattlelab-demo.gif` | Same sequence, 1000 px wide, ~1.1 MB, loops |
 
-Sequence: hero → Proof Lab broken → Fixed (verified) → AI agent spending fixed input check →
-Broken input check (contract violated) → $100 agent page → naive overflow bypass (invariant
-broken) → verified mode: Buy $30, Try to spend $101 (rejected), retry (duplicate, rejected) →
-invariants all hold.
+Sequence: hero "try it" widget (2 + 3 and 100 + 100 pass, 255 + 1 wraps to 0, the input the
+compiler printed) → "See the fix" opens the verified overflow example → B key flips to the broken
+version (proof failed) → $100 agent page → naive overflow bypass (invariant broken) → verified
+mode: Buy $30, Try to spend $101 (rejected), retry (duplicate, rejected) → invariants all hold.
 
 ## "Tests pass while the proof fails" visual
 
