@@ -5,9 +5,13 @@
 An interactive, zero-install lab for [Rattle](https://github.com/anthropics/rattle), Anthropic's verified
 Rust-like language, and its AnTT proof assistant.
 
-**Live:** https://rattle.aft.page
+**Live:** https://rattle.aft.page · **Demo:** [launch/assets/rattlelab-demo.gif](launch/assets/rattlelab-demo.gif)
 
 ![RattleLab desktop screenshot](docs/screenshots/desktop.png)
+
+| Proof Lab — broken vs fixed | The $100 AI agent |
+|---|---|
+| ![Proof lab](docs/screenshots/desktop-fixed.png) | ![Agent demo](docs/screenshots/agent-naive-broken.png) |
 
 RattleLab is an independent, unofficial project. It is not affiliated with, sponsored by, or endorsed by
 Anthropic. Rattle and AnTT are research previews under Apache-2.0.

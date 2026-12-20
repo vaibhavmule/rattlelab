@@ -1,6 +1,6 @@
 $ rattle-run --proved examples/05-agent-spending/broken
 error: `authorize` has goals that its tactic doesn't prove
- --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/05-agent-spending/broken/src/main.rt:5:1
+ --> examples/05-agent-spending/broken/src/main.rt:5:1
   |
 5 | pub fn authorize(budget: u32, spent: u32, amount: u32) -> bool
   | ^

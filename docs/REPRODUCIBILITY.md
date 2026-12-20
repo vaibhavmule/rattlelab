@@ -59,7 +59,9 @@ THREADS=2 bash pipeline/run-examples.sh all
 ```
 
 Each log starts with the command, contains the compiler's stdout/stderr verbatim, and ends with `[exit N]`
-(and `[elapsed Ns]` when recorded). The pipeline runs:
+(and `[elapsed Ns]` when recorded). The only normalization applied to the committed logs is stripping the
+absolute path prefix of the build workspace (and the toolchain directory) so that compiler diagnostics show
+repository-relative paths; every other character, including goal text and model values, is untouched. The pipeline runs:
 
 - `rattle-run --proved examples/<id>/fixed` — must exit 0 (verified)
 - `rattle-run --unproved examples/<id>/broken` — must exit 0 and pass the sampled tests

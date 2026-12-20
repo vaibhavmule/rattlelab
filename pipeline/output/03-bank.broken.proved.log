@@ -1,6 +1,6 @@
 $ rattle-run --proved examples/03-bank/broken
 error: `transfer` has goals that its tactic doesn't prove
- --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/03-bank/broken/src/main.rt:5:1
+ --> examples/03-bank/broken/src/main.rt:5:1
   |
 5 | pub fn transfer(from: u32, to: u32, cents: u32) -> (u32, u32)
   | ^

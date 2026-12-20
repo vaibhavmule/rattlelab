@@ -1,6 +1,6 @@
 $ rattle-run --proved examples/02-bounds/broken
 error: `at` has goals that its tactic doesn't prove
- --> /Users/vaibhavmule/.t3/scratch/2026-12-19-you-are-a-principal-systems-ba70dcf7/rattlelab/examples/02-bounds/broken/src/main.rt:7:1
+ --> examples/02-bounds/broken/src/main.rt:7:1
   |
 7 | pub fn at(xs: &[u8], i: usize) -> u8
   | ^
