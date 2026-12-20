@@ -101,6 +101,23 @@ export function Lab({ data, exampleId, variant, dataset, onSelect, onToast }: Pr
   const [testStamp, setTestStamp] = useState<number | null>(null);
 
   useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.closest("input, textarea, select, [contenteditable='true'], .cm-editor"))) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= data.examples.length) {
+        onSelect(data.examples[n - 1].id, variant);
+      } else if (e.key === "b" || e.key === "f") {
+        onSelect(exampleId, e.key === "b" ? "broken" : "fixed");
+      } else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [data.examples, exampleId, variant, onSelect]);
+
+  useEffect(() => {
     setFileIdx(0);
     setEdits({});
     setInputs(defaultInputs(example.id, variant));
@@ -222,14 +239,16 @@ export function Lab({ data, exampleId, variant, dataset, onSelect, onToast }: Pr
                 <button
                   className={variant === "broken" ? "active broken" : ""}
                   onClick={() => onSelect(example.id, "broken")}
+                  title="Broken implementation (B)"
                 >
-                  Broken
+                  Broken <kbd>B</kbd>
                 </button>
                 <button
                   className={variant === "fixed" ? "active fixed" : ""}
                   onClick={() => onSelect(example.id, "fixed")}
+                  title="Fixed implementation (F)"
                 >
-                  Fixed
+                  Fixed <kbd>F</kbd>
                 </button>
               </div>
             </div>
@@ -264,7 +283,7 @@ export function Lab({ data, exampleId, variant, dataset, onSelect, onToast }: Pr
           </div>
         </div>
 
-        <div className="lab-right">
+        <div className="lab-right" key={`${example.id}-${variant}`}>
           <div className="status-banner">
             <div className="status-line">
               <span className={`pill ${status.tone}`}>{status.pill}</span>

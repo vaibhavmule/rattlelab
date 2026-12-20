@@ -2280,3 +2280,202 @@ details.panel.more[open] > summary {
 details.panel.more > summary:hover {
   color: var(--ink);
 }
+
+/* ── Hero: try it ───────────────────────────────────────── */
+
+.try-card {
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.try-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 560;
+}
+
+.try-head code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-sunken);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.try-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.try-body {
+  padding: 14px 16px 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.try-inputs {
+  display: grid;
+  gap: 8px;
+}
+
+.try-field {
+  display: grid;
+  grid-template-columns: 16px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.try-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  height: 22px;
+  cursor: pointer;
+}
+
+.try-num {
+  width: 56px;
+  height: 30px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 0 8px;
+}
+
+.try-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.try-presets .chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.chip.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg-elev);
+}
+
+.try-result {
+  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--green-line);
+  background: var(--green-soft);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.try-result.bad {
+  border-color: var(--red-line);
+  background: var(--red-soft);
+}
+
+.try-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.try-row .k {
+  color: var(--muted);
+}
+
+.try-row .v {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.try-result.bad .try-row:first-child .v {
+  color: var(--red);
+}
+
+.try-verdict {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 560;
+  color: var(--green);
+}
+
+.try-result.bad .try-verdict {
+  color: var(--red);
+}
+
+.try-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  color: var(--faint);
+  background: var(--bg-elev);
+}
+
+@media (max-width: 640px) {
+  .seg kbd {
+    display: none;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────── */
+
+@keyframes tx-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.timeline .tx {
+  animation: tx-in 0.28s ease-out;
+}
+
+.bar i {
+  transition: width 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.lab-right {
+  animation: tx-in 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline .tx,
+  .lab-right {
+    animation: none;
+  }
+  .bar i {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   BUDGET,
   SCENARIOS,
@@ -19,6 +19,34 @@ type Props = {
   commit: string;
 };
 
+/** Animates a number toward its target; jumps straight there when reduced motion is on. */
+function useTweened(target: number, ms = 420): number {
+  const [shown, setShown] = useState(target);
+  const fromRef = useRef(target);
+  useEffect(() => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const from = fromRef.current;
+    if (reduce || from === target) {
+      fromRef.current = target;
+      setShown(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const v = Math.round(from + (target - from) * eased);
+      fromRef.current = v;
+      setShown(v);
+      if (t < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return shown;
+}
+
 function parseDollars(raw: string): { ok: true; cents: number } | { ok: false; error: string } {
   const t = raw.trim().replace(/[$,\s]/g, "");
   if (!/^\d+(\.\d{0,2})?$/.test(t)) return { ok: false, error: "Enter a dollar amount like 30 or 12.50" };
@@ -31,6 +59,9 @@ function parseDollars(raw: string): { ok: true; cents: number } | { ok: false; e
 export function AgentDemo({ onToast, provedOn, commit }: Props) {
   const [mode, setMode] = useState<Mode>("verified");
   const [state, setState] = useState<WalletState>(() => initialState("verified"));
+  const shownAvailable = useTweened(state.available);
+  const shownSpent = useTweened(state.spent);
+  const shownReserved = useTweened(state.reserved);
   const [op, setOp] = useState<Op["kind"]>("charge");
   const [amount, setAmount] = useState("30");
   const [agentId, setAgentId] = useState("1");
@@ -136,7 +167,7 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
             </div>
             <div className="wallet-label">Available balance</div>
             <div className={`budget-big ${state.available > state.budget || broken.some((b) => b.id === "I1" || b.id === "I2") ? "bad" : ""}`}>
-              {fmtCents(state.available)}
+              {fmtCents(shownAvailable)}
             </div>
             <div className="budget-cap">
               budget {fmtCents(BUDGET)} · all amounts are integer cents · {mode === "naive" ? "naive implementation" : "verified algorithm"}
@@ -149,11 +180,11 @@ export function AgentDemo({ onToast, provedOn, commit }: Props) {
             <div className="wallet-stats">
               <div className="wstat">
                 <div className="k">Authorized spend</div>
-                <div className="v">{fmtCents(state.spent)}</div>
+                <div className="v">{fmtCents(shownSpent)}</div>
               </div>
               <div className="wstat">
                 <div className="k">Pending holds</div>
-                <div className="v">{fmtCents(state.reserved)}</div>
+                <div className="v">{fmtCents(shownReserved)}</div>
               </div>
               <div className="wstat">
                 <div className="k">Budget</div>

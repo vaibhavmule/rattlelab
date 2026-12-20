@@ -1,4 +1,5 @@
 import { Lab } from "./Lab";
+import { HeroTry } from "./HeroTry";
 import type { Dataset, Variant } from "../lib/types";
 
 type Props = {
@@ -12,13 +13,6 @@ type Props = {
 
 export function Home({ data, dataset, exampleId, variant, onSelect, onToast }: Props) {
   const meta = data.meta;
-  const proofExample = data.examples.find((e) => e.id === "05-agent-spending") ?? data.examples[0];
-  const brokenRun = proofExample.runs.find((r) => r.variant === "broken" && r.mode === "proved");
-  const fixedRun = proofExample.runs.find((r) => r.variant === "fixed" && r.mode === "proved");
-  const brokenFirstLine = (brokenRun?.stdout ?? brokenRun?.stderr ?? "")
-    .split("\n")
-    .filter((l) => l.trim().length > 0)
-    .slice(0, 2);
 
   return (
     <>
@@ -52,27 +46,12 @@ export function Home({ data, dataset, exampleId, variant, onSelect, onToast }: P
             </div>
           </div>
 
-          <div className="hero-card" aria-hidden="true">
-            <div className="hero-card-bar">
-              recorded run · rattle-run
-            </div>
-            <div className="hero-card-body">
-              <div className="cmd">rattle-run --proved examples/05-agent-spending/fixed</div>
-              <div className="ok">
-                {fixedRun
-                  ? `✓ verdict · exit ${fixedRun.exit_code} · ${fixedRun.elapsed_s != null ? `${fixedRun.elapsed_s}s · ` : ""}${fixedRun.stdout.trim().split("\n")[0] ?? ""}`
-                  : "✓ verdict · exit 0"}
-              </div>
-              <div className="cmd" style={{ marginTop: 8 }}>
-                rattle-run --proved examples/05-agent-spending/broken
-              </div>
-              <div className="bad">✗ {brokenFirstLine[0] ?? "error: goals that its tactic doesn't prove"}</div>
-              {brokenFirstLine[1] ? <div className="dim2">{brokenFirstLine[1]}</div> : null}
-              <div className="dim2" style={{ marginTop: 8 }}>
-                same tests · same inputs · one contract
-              </div>
-            </div>
-          </div>
+          <HeroTry
+            onOpen={(v) => {
+              onSelect("01-overflow", v);
+              window.setTimeout(() => document.getElementById("lab")?.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
+            }}
+          />
         </div>
       </section>
 
